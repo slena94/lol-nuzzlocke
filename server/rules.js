@@ -122,7 +122,7 @@ export function createRun({ player, mode, starterChoices, queueMode = 'ranked' }
     matches: [],
     processedMatchIds: [],
     pendingCapture: null,
-    pokedex: { killed: {}, obtained: {} },
+    pokedex: { seen: {}, killed: {}, obtained: {} },
     badges: [],
     counters: emptyCounters(),
     lastSyncAt: null,
@@ -132,11 +132,12 @@ export function createRun({ player, mode, starterChoices, queueMode = 'ranked' }
 
 /** Met à niveau un run créé par une version précédente du site. */
 export function ensureRun(run) {
+  if (run.pokedex) run.pokedex.seen ??= {}; // ajouté après la v2 : vus = rencontrés en partie
   if (run.version >= 2) return run;
   run.queueMode ??= null; // null = toutes les files de la Faille, comme avant
   run.badges ??= [];
   run.counters ??= emptyCounters();
-  run.pokedex ??= { killed: {}, obtained: {} };
+  run.pokedex ??= { seen: {}, killed: {}, obtained: {} };
   for (const c of run.champions) {
     c.level ??= RULES.startLevel + c.stats.wins;
     c.herb ??= false;
@@ -173,6 +174,14 @@ export function chooseStarter(run, championId) {
 
 function log(run, type, data = {}) {
   run.events.push({ type, at: new Date().toISOString(), ...data });
+}
+
+/** Champions rencontrés dans une partie comptée (alliés et adversaires). */
+function addSeen(run, participants, gameNumber) {
+  for (const id of new Set(Object.values(participants ?? {}).map(String))) {
+    const v = (run.pokedex.seen[id] ??= { count: 0, first: gameNumber });
+    v.count++;
+  }
 }
 
 function addKill(run, championId, gameNumber) {
@@ -261,6 +270,7 @@ export function applyCountedGame(run, m, champ, killedChampionIds = [], rules = 
   // Pokédex : tous les champions achevés, à chaque partie comptée
   const newInDex = killed.filter((id) => !run.pokedex.killed[id]);
   for (const id of killed) addKill(run, id, gameNumber);
+  addSeen(run, m.participants, gameNumber);
 
   // Obéissance et négligence
   champ.obedience = Math.max(0, champ.obedience - 1);
@@ -351,6 +361,14 @@ export function applyCountedGame(run, m, champ, killedChampionIds = [], rules = 
   run.matches.push(entry);
   run.processedMatchIds.push(m.matchId);
   entry.badges = awardBadges({ run, entry, champ, rank: rankOf(run.stage, rules.tiers) });
+
+  // Un seul champion capturable : pas de hasard, donc pas de roulette.
+  const p = run.pendingCapture;
+  if (p?.matchId === m.matchId && p.candidates.length === 1) {
+    p.result = p.candidates[0];
+    entry.capture.direct = true;
+    if (team(run).length < rules.maxTeam) resolveCapture(run, {}, rules); // sinon : choix de qui relâcher
+  }
   checkEnd(run, rules);
   return entry;
 }
@@ -437,6 +455,7 @@ export function withDerived(run) {
     badgeScore: bs,
     note: runScore(run, bs),
     dex: {
+      seen: new Set([...Object.keys(run.pokedex.seen ?? {}), ...Object.keys(run.pokedex.killed), ...Object.keys(run.pokedex.obtained)]).size,
       killed: Object.keys(run.pokedex.killed).length,
       obtained: Object.keys(run.pokedex.obtained).length,
       captured: Object.values(run.pokedex.obtained).filter((o) => o.via === 'capture').length,
@@ -473,12 +492,14 @@ export function summarize(run) {
 
 /** Pokédex cumulé sur tous les runs. */
 export function globalPokedex(runs) {
+  const seen = {};
   const killed = {};
   const obtained = {};
   for (const r of runs) {
     ensureRun(r);
+    for (const [id, v] of Object.entries(r.pokedex.seen ?? {})) seen[id] = { count: (seen[id]?.count ?? 0) + v.count, runs: (seen[id]?.runs ?? 0) + 1 };
     for (const [id, k] of Object.entries(r.pokedex.killed)) killed[id] = { count: (killed[id]?.count ?? 0) + k.count, runs: (killed[id]?.runs ?? 0) + 1 };
     for (const [id, o] of Object.entries(r.pokedex.obtained)) obtained[id] = { via: obtained[id]?.via === 'capture' ? 'capture' : o.via, runs: (obtained[id]?.runs ?? 0) + 1 };
   }
-  return { killed, obtained, runs: runs.length };
+  return { seen, killed, obtained, runs: runs.length };
 }

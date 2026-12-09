@@ -5,6 +5,8 @@ import { networkError } from './riot.js';
 
 const DD = 'https://ddragon.leagueoflegends.com';
 const TTL = 12 * 3600 * 1000;
+const RETRY_OFFLINE = 5 * 60 * 1000;
+const FALLBACK_VERSION = '14.24.1'; // version Data Dragon connue (images des champions de secours)
 
 // Secours hors-ligne (sous-ensemble) si Data Dragon est injoignable.
 const FALLBACK = [
@@ -41,7 +43,8 @@ export function createDDragon(dataDir) {
   }
 
   async function load() {
-    if (mem && Date.now() - mem.fetchedAt < TTL) return mem;
+    // La liste de secours est réessayée toutes les 5 minutes ; la vraie liste est gardée 12 h.
+    if (mem && Date.now() - mem.fetchedAt < (mem.offline ? RETRY_OFFLINE : TTL)) return mem;
     let disk = null;
     try {
       disk = JSON.parse(await fs.readFile(cacheFile, 'utf8'));
@@ -49,15 +52,20 @@ export function createDDragon(dataDir) {
     if (disk && !disk.offline && Date.now() - disk.fetchedAt < TTL) return (mem = disk);
     try {
       mem = await fetchFresh();
+    } catch (e) {
+      if (disk && !disk.offline) return (mem = disk);
+      console.warn('[ddragon] injoignable, liste de secours utilisée :', e.message);
+      const champions = {};
+      for (const [key, id, name] of FALLBACK) champions[key] = { key: String(key), id, name: name ?? id, title: '', tags: [] };
+      return (mem = { version: FALLBACK_VERSION, champions, fetchedAt: Date.now(), offline: true });
+    }
+    // Copie sur disque : simple confort (accélère les redémarrages). Un échec ici ne doit jamais
+    // faire basculer sur la liste de secours (c'était le cas sur Vercel, où le dossier n'existait pas).
+    try {
+      await fs.mkdir(path.dirname(cacheFile), { recursive: true });
       await fs.writeFile(cacheFile, JSON.stringify(mem));
     } catch (e) {
-      if (disk && !disk.offline) mem = disk;
-      else {
-        console.warn('[ddragon] injoignable, liste de secours utilisée :', e.message);
-        const champions = {};
-        for (const [key, id, name] of FALLBACK) champions[key] = { key: String(key), id, name: name ?? id, title: '', tags: [] };
-        mem = { version: '14.24.1', champions, fetchedAt: Date.now(), offline: true };
-      }
+      console.warn('[ddragon] copie locale impossible (sans gravité) :', e.message);
     }
     return mem;
   }

@@ -30,7 +30,7 @@ export default function RunMap({ run, leader }) {
   const path = smoothPath(pts);
   const donePath = smoothPath(pts.slice(0, cur + 1));
   const leaderInfo = leader ? champInfo(dd, leader.championId) : null;
-  const leaderImg = leaderInfo && !dd.offline ? leaderInfo.img : null;
+  const leaderImg = leaderInfo?.img ?? null;
   const finished = run.status !== 'active';
 
   return (

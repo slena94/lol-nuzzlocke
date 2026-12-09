@@ -197,7 +197,8 @@ function RunCard({ r, onDelete }) {
           </span>
         </div>
         <div className="run-card-dex">
-          <span title="Champions différents tués">📖 {r.dex.killed} tués</span>
+          <span title="Champions différents rencontrés en partie">👁 {r.dex.seen ?? r.dex.killed} vus</span>
+          <span title="Champions différents tués">⚔ {r.dex.killed} tués</span>
           <span title="Champions différents obtenus (starter et captures)">◎ {r.dex.obtained} obtenus</span>
         </div>
         <div className="run-card-team">

@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { createDb } from './db.js';
 import { createApp } from './app.js';
+import { createRun, chooseStarter, classifyMatch, applyCountedGame, withDerived } from './rules.js';
 
 const champions = Object.fromEntries(
   ['Annie', 'Olaf', 'Galio', 'Ahri', 'Garen', 'Lux', 'Jinx', 'Vi', 'Zed', 'Yasuo', 'Teemo', 'Ashe', 'Sona'].map((n, i) => [
@@ -36,7 +37,9 @@ async function startServer(t, over = {}) {
   t.after(() => new Promise((r) => server.close(r)));
   return { base, db, mailer };
 }
-const reg = (c, email, password = 'motdepasse1', invite = INVITE) => c('POST', '/api/auth/register', { email, password, invite });
+const pseudoOf = (email) => `J-${email.split('@')[0]}`.slice(0, 20);
+const reg = (c, email, password = 'motdepasse1', invite = INVITE, displayName = pseudoOf(email)) =>
+  c('POST', '/api/auth/register', { email, password, invite, displayName });
 
 /** Petit client HTTP qui garde le cookie de session. */
 function client(base, headers = {}) {
@@ -256,7 +259,7 @@ test('en ligne : simulation réservée aux admins, origine vérifiée, cookie s�
   const user = client(s.base);
   const admin = client(s.base);
   const raw = await fetch(`${s.base}/api/auth/register`, {
-    method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: 'x@test.fr', password: 'motdepasse1', invite: INVITE }),
+    method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: 'x@test.fr', password: 'motdepasse1', invite: INVITE, displayName: 'Joueur X' }),
   });
   const setCookie = raw.headers.get('set-cookie');
   assert.match(setCookie, /HttpOnly/i);
@@ -281,4 +284,84 @@ test('trop de tentatives de connexion : blocage temporaire', async (t) => {
   let last;
   for (let i = 0; i < 22; i++) last = await a('POST', '/api/auth/login', { email: 'a@test.fr', password: 'nimportequoi' });
   assert.equal(last.status, 429);
+});
+
+test('pseudo de site : facultatif, mais valide et unique s’il est fourni', async (t) => {
+  const s = await startServer(t);
+  assert.equal((await reg(client(s.base), 'sans@test.fr', 'motdepasse1', INVITE, '')).status, 201);
+  const a = client(s.base);
+  assert.equal((await reg(a, 'a@test.fr', 'motdepasse1', INVITE, 'x')).status, 400);
+  assert.equal((await reg(a, 'a@test.fr', 'motdepasse1', INVITE, '<script>')).status, 400);
+  const r = await reg(a, 'a@test.fr', 'motdepasse1', INVITE, '  Sandrito   77 ');
+  assert.equal(r.status, 201);
+  assert.equal(r.data.displayName, 'Sandrito 77');
+  assert.equal((await reg(client(s.base), 'b@test.fr', 'motdepasse1', INVITE, 'sandrito 77')).status, 409); // insensible à la casse
+  const b = client(s.base);
+  await reg(b, 'b@test.fr', 'motdepasse1', INVITE, 'Trollito');
+  assert.equal((await b('PATCH', '/api/auth/me', { displayName: 'SANDRITO 77' })).status, 409);
+  assert.equal((await b('PATCH', '/api/auth/me', { displayName: 'Trollito Le Grand' })).data.displayName, 'Trollito Le Grand');
+  assert.equal((await a('PATCH', '/api/auth/me', { displayName: 'Sandrito 77' })).status, 200); // garder le sien
+});
+
+/** Fabrique un run « réel » (mode riot) avec un nombre de champions vus/capturés contrôlé. */
+function craftRun({ seen, wins, losses = 0, gameName }) {
+  const run = chooseStarter(createRun({ mode: 'riot', queueMode: 'ranked', player: { gameName, tagLine: 'EUW', puuid: gameName, platform: 'EUW' }, starterChoices: ['1'] }), '1');
+  let n = 0;
+  const game = (win) => {
+    const parts = { 1: '1' };
+    for (let i = 0; i < 9; i++) parts[i + 2] = String(100 + ((n * 9 + i) % seen));
+    const m = {
+      matchId: `${gameName}-${n++}`, gameCreation: Date.now(), gameDuration: 1800, queueId: 420, remake: false, participants: parts, teamKills: 20, teamDamage: 60000,
+      me: { championId: '1', win, kills: 5, deaths: win ? 1 : 6, assists: 5, damage: win ? 20000 : 5000, cs: 200, gold: 9000, largestMultiKill: 1 },
+    };
+    run.champions[0].obedience = 5;
+    const cls = classifyMatch(run, m);
+    if (cls.kind === 'counted') applyCountedGame(run, m, cls.champ, []);
+  };
+  for (let i = 0; i < wins; i++) game(true);
+  for (let i = 0; i < losses; i++) game(false);
+  return withDerived(run);
+}
+
+test('classements : top 10 personnel et global, sans fuite de données', async (t) => {
+  const s = await startServer(t);
+  const a = client(s.base);
+  const b = client(s.base);
+  const ua = (await reg(a, 'a@test.fr', 'motdepasse1', INVITE, 'Sandrito')).data;
+  const ub = (await reg(b, 'b@test.fr', 'motdepasse1', INVITE, 'Trollito')).data;
+  // A : 3 runs ; B : 9 runs (dont un très bon) ; plus un run de simulation de B, exclu du global
+  for (const [i, seen] of [[1, 12], [2, 30], [3, 8]]) await s.db.runs.insert(craftRun({ seen, wins: 3, gameName: `A${i}` }), ua.id);
+  for (let i = 0; i < 9; i++) await s.db.runs.insert(craftRun({ seen: 5 + i * 2, wins: 2 + (i % 3), losses: i % 2, gameName: `B${i}` }), ub.id);
+  await s.db.runs.insert(craftRun({ seen: 9 + 1, wins: 6, gameName: 'Bstar' }), ub.id);
+  const sim = craftRun({ seen: 60, wins: 8, gameName: 'Sim' });
+  sim.mode = 'mock'; // le meilleur run « découverts »… mais en simulation
+  sim.player.tagLine = 'X';
+  await s.db.runs.insert(sim, ub.id);
+
+  const mine = (await a('GET', '/api/leaderboard?scope=me')).data;
+  assert.equal(mine.boards.seen.length, 3);
+  assert.deepEqual(mine.boards.seen.map((e) => e.riotId), ['A2#EUW', 'A1#EUW', 'A3#EUW']);
+  assert.ok(mine.boards.seen.every((e) => e.mine && e.runId));
+
+  const global = (await a('GET', '/api/leaderboard?scope=global')).data;
+  for (const key of ['seen', 'captured', 'note']) {
+    const board = global.boards[key];
+    assert.equal(board.length, 10, key);
+    assert.deepEqual(board.map((e) => e.position), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    for (let i = 1; i < board.length; i++) assert.ok(board[i - 1].value >= board[i].value, `${key} trié`);
+    assert.ok(!board.some((e) => e.riotId === 'Sim#X'), 'simulation exclue du global');
+  }
+  assert.equal(global.boards.seen[0].riotId, 'A2#EUW');
+  assert.equal(global.boards.seen[0].player, 'A2');
+  assert.ok(global.boards.note.every((e) => e.player && !('pseudo' in e)), 'joueur = compte LoL du run');
+  const json = JSON.stringify(global);
+  assert.ok(!json.includes('@test.fr'), 'aucune adresse e-mail');
+  const others = global.boards.note.filter((e) => !e.mine);
+  assert.ok(others.length && others.every((e) => e.runId === null), 'pas d’identifiant des runs des autres');
+
+  // Mon top 10 inclut la simulation de B ? Non : uniquement les runs de B côté B
+  const mineB = (await b('GET', '/api/leaderboard?scope=me')).data;
+  assert.equal(mineB.boards.seen[0].riotId, 'Sim#X');
+  assert.equal(mineB.boards.seen[0].simulation, true, 'simulation visible et signalée dans mon classement');
+  assert.equal((await client(s.base)('GET', '/api/leaderboard?scope=global')).status, 401);
 });

@@ -22,6 +22,14 @@ export function checkPassword(pw) {
   return p;
 }
 
+/** Pseudo public (classement) : 3 à 20 caractères, lettres, chiffres, espace, _ - . */
+export function checkDisplayName(name) {
+  const n = String(name ?? '').trim().replace(/\s+/g, ' ');
+  if (n.length < 3 || n.length > 20) throw fail('Le pseudo doit faire entre 3 et 20 caractères.');
+  if (!/^[\p{L}\p{N} _.\-]+$/u.test(n)) throw fail('Le pseudo ne peut contenir que des lettres, des chiffres, des espaces et _ - .');
+  return n;
+}
+
 export async function hashPassword(pw) {
   const salt = crypto.randomBytes(16);
   const key = await scrypt(pw, salt, SCRYPT.keylen, { N: SCRYPT.N, r: SCRYPT.r, p: SCRYPT.p });
@@ -80,7 +88,17 @@ export function createAuth({ db, secret, secureCookies, adminEmails = [], mailer
   const clearSession = (res) => res.clearCookie(COOKIE, { ...cookieOpts, maxAge: undefined });
 
   const isAdmin = (user) => adminEmails.includes(user.email);
-  const publicUser = (u) => ({ id: u.id, email: u.email, createdAt: u.created_at, isAdmin: isAdmin(u), hasRecovery: !!u.recovery_hash });
+  const publicUser = (u) => ({
+    id: u.id, email: u.email, displayName: u.display_name ?? null, createdAt: u.created_at, isAdmin: isAdmin(u), hasRecovery: !!u.recovery_hash,
+  });
+
+  async function claimDisplayName(userId, name) {
+    const n = checkDisplayName(name);
+    const other = await db.users.byDisplayName(n);
+    if (other && other.id !== userId) throw fail('Ce pseudo est déjà pris.', 409);
+    await db.users.setDisplayName(userId, n);
+    return n;
+  }
 
   /** Middleware : charge l'utilisateur depuis le cookie (req.user), sans bloquer. */
   async function loadUser(req, res, next) {
@@ -127,12 +145,16 @@ export function createAuth({ db, secret, secureCookies, adminEmails = [], mailer
     return code;
   }
 
-  async function register({ email, password, invite }) {
+  async function register({ email, password, invite, displayName }) {
     await checkInvite(invite);
     const e = normalizeEmail(email);
     const p = checkPassword(password);
+    // Pseudo de site facultatif (le classement affiche le compte LoL du run).
+    const pseudo = String(displayName ?? '').trim() ? checkDisplayName(displayName) : null;
     if (await db.users.byEmail(e)) throw fail('Un compte existe déjà avec cette adresse.', 409);
+    if (pseudo && (await db.users.byDisplayName(pseudo))) throw fail('Ce pseudo est déjà pris.', 409);
     const user = await db.users.create(e, await hashPassword(p));
+    if (pseudo) await db.users.setDisplayName(user.id, pseudo);
     const recoveryCode = await newRecovery(user.id);
     return { user: await db.users.byId(user.id), recoveryCode };
   }
@@ -202,6 +224,11 @@ export function createAuth({ db, secret, secureCookies, adminEmails = [], mailer
     return db.users.byId(userId);
   }
 
+  async function updateProfile(user, { displayName }) {
+    await claimDisplayName(user.id, displayName);
+    return db.users.byId(user.id);
+  }
+
   async function deleteAccount(user, { password }) {
     if (!(await verifyPassword(password ?? '', user.password_hash))) throw fail('Mot de passe incorrect.', 401);
     await db.users.remove(user.id);
@@ -209,7 +236,7 @@ export function createAuth({ db, secret, secureCookies, adminEmails = [], mailer
 
   return {
     loadUser, requireUser, requireAdmin, register, login, changePassword, deleteAccount, regenerateRecovery, recoverWithCode,
-    requestReset, resetWithToken, getInviteCode, setInviteCode, setSession, clearSession, publicUser, isAdmin, mailEnabled: mailer.enabled,
+    requestReset, resetWithToken, updateProfile, getInviteCode, setInviteCode, setSession, clearSession, publicUser, isAdmin, mailEnabled: mailer.enabled,
   };
 }
 

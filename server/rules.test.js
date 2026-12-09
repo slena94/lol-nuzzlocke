@@ -112,11 +112,34 @@ test('équipe pleine : remplacer ou relâcher', () => {
 
 test('capture même si le dernier champion meurt, puis le run continue', () => {
   const run = fresh();
-  play(run, match(1, false), ['9']);
+  play(run, match(1, false), ['9', '10']);
   assert.equal(run.status, 'active');
   spinCapture(run);
   assert.equal(run.status, 'active');
+  assert.ok(['9', '10'].includes(team(run)[0].championId));
+});
+
+test('un seul champion capturable : ajouté directement, sans roulette', () => {
+  const run = fresh();
+  const e = play(run, match(1, false), ['9', '1']); // '1' = déjà possédé, donc un seul candidat
+  assert.equal(run.pendingCapture, null);
+  assert.equal(e.capture.direct, true);
+  assert.equal(e.capture.outcome, 'added');
   assert.equal(team(run)[0].championId, '9');
+  assert.equal(run.status, 'active'); // le starter est mort mais la capture sauve le run
+});
+
+test('un seul champion capturable mais équipe pleine : le choix reste demandé', () => {
+  const run = fresh();
+  for (const id of ['2', '3', '4', '5', '6']) run.champions.push(newChampion(id, { type: 'capture', game: 0 }));
+  const e = play(run, match(1, true), ['9']);
+  assert.equal(e.capture.direct, true);
+  assert.equal(run.pendingCapture.result, '9');
+  const r = spinCapture(run);
+  assert.equal(r.needsChoice, true);
+  resolveCapture(run, { decline: true });
+  assert.equal(run.pendingCapture, null);
+  assert.equal(e.capture.outcome, 'declined');
 });
 
 test('rangs : 4 victoires par palier, Fer 4 → Fer 1 → Bronze 4', () => {
@@ -294,4 +317,25 @@ test('Pokédex global sur plusieurs runs', () => {
   play(a, match(1, true), ['9']); play(b, match(1, true), ['9']);
   const g = globalPokedex([a, b]);
   assert.equal(g.killed['9'].runs, 2);
+});
+
+test('Pokédex : champions vus = tous ceux rencontrés en partie comptée', () => {
+  const run = fresh();
+  play(run, match(1, true, { participants: { 1: '1', 2: '20', 3: '21', 6: '30', 7: '31' } }), ['30']);
+  assert.deepEqual(Object.keys(run.pokedex.seen).sort(), ['1', '20', '21', '30', '31']);
+  assert.ok(run.pokedex.killed['30']);
+  assert.ok(!run.pokedex.killed['31']);
+  withDerived(run);
+  assert.equal(run.derived.dex.seen, 5);
+  // partie de repos : pas de « vus »
+  play(run, match(99, true, { participants: { 1: '99', 6: '77' } }));
+  assert.ok(!run.pokedex.seen['77']);
+  assert.ok(globalPokedex([run]).seen['31']);
+});
+
+test('ancien run sans « vus » : migré sans erreur', () => {
+  const run = fresh();
+  delete run.pokedex.seen;
+  ensureRun(run);
+  assert.deepEqual(run.pokedex.seen, {});
 });

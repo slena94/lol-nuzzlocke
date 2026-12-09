@@ -39,7 +39,9 @@ const MIGRATIONS = [
   `CREATE TABLE IF NOT EXISTS rate_limits (key TEXT PRIMARY KEY, count INTEGER NOT NULL, reset_at INTEGER NOT NULL)`,
 ];
 // Colonnes ajoutées après coup (bases déjà créées)
-const ALTERS = ['ALTER TABLE users ADD COLUMN recovery_hash TEXT'];
+const ALTERS = ['ALTER TABLE users ADD COLUMN recovery_hash TEXT', 'ALTER TABLE users ADD COLUMN display_name TEXT'];
+// Index créés après les colonnes ajoutées
+const LATE = ['CREATE UNIQUE INDEX IF NOT EXISTS users_display_name ON users(display_name COLLATE NOCASE)'];
 
 const notFound = () => Object.assign(new Error('Run introuvable.'), { status: 404 });
 
@@ -58,6 +60,7 @@ export async function createDb({ url, authToken }) {
       if (!/duplicate column/i.test(e.message)) throw e;
     }
   }
+  for (const sql of LATE) await client.execute(sql);
 
   const one = async (sql, args = []) => (await client.execute({ sql, args })).rows[0] ?? null;
   const all = async (sql, args = []) => (await client.execute({ sql, args })).rows;
@@ -76,6 +79,8 @@ export async function createDb({ url, authToken }) {
     /** Change le mot de passe et invalide toutes les sessions existantes. */
     setPassword: (id, passwordHash) =>
       run('UPDATE users SET password_hash = ?, session_version = session_version + 1 WHERE id = ?', [passwordHash, id]),
+    byDisplayName: (name) => one('SELECT * FROM users WHERE display_name = ? COLLATE NOCASE', [name]),
+    setDisplayName: (id, name) => run('UPDATE users SET display_name = ? WHERE id = ?', [name, id]),
     setRecovery: (id, recoveryHash) => run('UPDATE users SET recovery_hash = ? WHERE id = ?', [recoveryHash, id]),
     async remove(id) {
       await run('DELETE FROM password_resets WHERE user_id = ?', [id]);
@@ -134,6 +139,15 @@ export async function createDb({ url, authToken }) {
     },
     async remove(id, userId) {
       await run('DELETE FROM runs WHERE id = ? AND user_id = ?', [id, userId]);
+    },
+    /** Tous les runs lancés, avec le pseudo de leur propriétaire (pour le classement global). */
+    async listForLeaderboard(userId = null) {
+      const rows = await all(
+        `SELECT r.data, r.user_id, u.display_name FROM runs r JOIN users u ON u.id = r.user_id
+         WHERE r.status != 'starter'${userId ? ' AND r.user_id = ?' : ''}`,
+        userId ? [userId] : [],
+      );
+      return rows.map((r) => ({ run: JSON.parse(r.data), userId: r.user_id, displayName: r.display_name }));
     },
   };
 

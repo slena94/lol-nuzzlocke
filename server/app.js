@@ -15,6 +15,7 @@ import {
 } from './rules.js';
 import { BADGE_CATEGORIES, publicBadges, maxBadgeScore } from './badges.js';
 import { GRADES } from './scoring.js';
+import { buildLeaderboards, CRITERIA } from './leaderboard.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const MIN_SYNC_INTERVAL_MS = 20_000;
@@ -184,6 +185,8 @@ export function createApp(cfg) {
 
   app.get('/api/auth/me', auth.requireUser, (req, res) => res.json(me(req.user)));
 
+  app.patch('/api/auth/me', auth.requireUser, wrap(async (req, res) => res.json(me(await auth.updateProfile(req.user, req.body ?? {})))));
+
   app.post('/api/auth/password', auth.requireUser, authLimit, wrap(async (req, res) => {
     const user = await auth.changePassword(req.user, req.body ?? {});
     auth.setSession(res, user); // les autres appareils sont déconnectés
@@ -199,6 +202,18 @@ export function createApp(cfg) {
   // ---------- Runs (toujours ceux de l'utilisateur connecté) ----------
   app.use('/api/runs', auth.requireUser);
   app.use('/api/pokedex', auth.requireUser);
+  app.use('/api/leaderboard', auth.requireUser);
+
+  // Classements : top 10 de mes runs, ou top 10 de tous les joueurs (runs réels uniquement)
+  app.get('/api/leaderboard', wrap(async (req, res) => {
+    const scope = req.query.scope === 'global' ? 'global' : 'me';
+    const rows = await db.runs.listForLeaderboard(scope === 'me' ? uid(req) : null);
+    res.json({
+      scope,
+      criteria: Object.fromEntries(Object.entries(CRITERIA).map(([k, c]) => [k, c.label])),
+      boards: buildLeaderboards(rows, { scope, viewerId: uid(req) }),
+    });
+  }));
 
   app.get('/api/runs', wrap(async (req, res) => res.json((await db.runs.list(uid(req))).map((r) => summarize(ensureRun(r))))));
 

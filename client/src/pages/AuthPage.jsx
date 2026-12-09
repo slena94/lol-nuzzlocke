@@ -24,6 +24,9 @@ export default function AuthPage({ config, onAuth }) {
           Un starter tiré au sort, des champions capturés au combat, et chaque défaite est définitive. Le site est sur invitation : demandez le code à la
           personne qui vous a envoyé le lien. Une fois inscrit, vous pouvez lancer des runs avec autant de comptes Riot que vous voulez.
         </p>
+        <a href="/regles" className="btn rules-cta">
+          📖 Lire les règles du jeu
+        </a>
       </section>
       <div className="auth-card">
         {tab !== 'forgot' && (

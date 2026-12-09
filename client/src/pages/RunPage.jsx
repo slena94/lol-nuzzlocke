@@ -49,6 +49,9 @@ export default function RunPage() {
     const deaths = after.champions.filter((c) => c.status === 'dead').length - before.champions.filter((c) => c.status === 'dead').length;
     if (deaths) parts.push(`${deaths} mort${deaths > 1 ? 's' : ''}`);
     if (after.stage > before.stage) parts.push(`${rankLabel(before.stage, rules.tiers)} → ${rankLabel(after.stage, rules.tiers)}`);
+    const known = new Set(before.champions.map((c) => c.uid));
+    const joined = after.champions.filter((c) => !known.has(c.uid) && c.acquired.type === 'capture' && c.status === 'team');
+    if (joined.length) parts.push(`◎ ${joined.map((c) => displayName(dd, c)).join(', ')} rejoin${joined.length > 1 ? 'nent' : 't'} l’équipe`);
     const herbs = (after.counters?.herbSaves ?? 0) - (before.counters?.herbSaves ?? 0);
     if (herbs) parts.push(`🌿 ${herbs} Herbe${herbs > 1 ? 's' : ''} rappel utilisée${herbs > 1 ? 's' : ''}`);
     const neglected = after.champions.filter((c) => c.released?.reason === 'neglect').length - before.champions.filter((c) => c.released?.reason === 'neglect').length;
@@ -224,7 +227,7 @@ export default function RunPage() {
             {label}
             {k === 'team' && <span className="count">{team.length}/{rules.maxTeam}</span>}
             {k === 'graveyard' && dead.length > 0 && <span className="count bad">{dead.length}</span>}
-            {k === 'dex' && <span className="count">{run.derived?.dex.killed ?? 0}</span>}
+            {k === 'dex' && <span className="count">{run.derived?.dex.seen ?? 0}</span>}
             {k === 'badges' && <span className="count">{run.badges.length}</span>}
           </button>
         ))}
@@ -266,7 +269,9 @@ export default function RunPage() {
         </div>
       )}
 
-      {tab === 'dex' && <Pokedex killed={run.pokedex.killed} obtained={run.pokedex.obtained} />}
+      {tab === 'dex' && (
+        <Pokedex seen={run.pokedex.seen} killed={run.pokedex.killed} obtained={run.pokedex.obtained} team={team.map((c) => c.championId)} />
+      )}
       {tab === 'badges' && <BadgesPanel run={run} />}
       {tab === 'stats' && (
         <>
@@ -334,7 +339,10 @@ function RulesBox({ run }) {
   const { rules } = useGame();
   return (
     <details className="rules">
-      <summary>Règles du run</summary>
+      <summary>Règles du run (résumé)</summary>
+      <p className="small">
+        Toutes les règles, les badges et les notes sont expliqués sur la page <Link to="/regles">Règles du jeu</Link>.
+      </p>
       <ul>
         <li>Starter choisi parmi {rules.startersDrawn} champions tirés au sort.</li>
         <li>

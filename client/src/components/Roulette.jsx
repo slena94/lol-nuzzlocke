@@ -61,12 +61,9 @@ export default function Roulette({ run, onSpin, onResolve, onDone }) {
     <div className="modal-backdrop">
       <div className="modal roulette-modal">
         <h2>Game de capture n°{p?.gameNumber}</h2>
-        <p className="muted">
-          {n > 1
-            ? `Vous avez achevé ${n} champions différents. La roulette décide lequel rejoint votre équipe.`
-            : 'Un seul champion achevé : la roulette ne peut que tomber sur lui.'}
-        </p>
+        {n > 1 && <p className="muted">Vous avez achevé {n} champions différents. La roulette décide lequel rejoint votre équipe.</p>}
 
+        {n > 1 && (
         <div className="wheel-zone">
           <div className="wheel-pointer">▼</div>
           <svg viewBox={`-${R + 8} -${R + 8} ${2 * R + 16} ${2 * R + 16}`} className="wheel">
@@ -88,7 +85,7 @@ export default function Roulette({ run, onSpin, onResolve, onDone }) {
                     <clipPath id={`wc-${id}`}>
                       <circle cx={cx} cy={cy} r={Math.min(30, R * Math.sin(Math.PI / n) * 0.5 + 8)} />
                     </clipPath>
-                    {dd.offline || !img ? (
+                    {!img ? (
                       <text x={cx} y={cy + 6} className="wheel-text">
                         {champInfo(dd, id).name.slice(0, 3)}
                       </text>
@@ -110,7 +107,9 @@ export default function Roulette({ run, onSpin, onResolve, onDone }) {
             <circle r="18" className="wheel-hub" />
           </svg>
         </div>
+        )}
 
+        {n > 1 && (
         <ul className="candidate-list">
           {candidates.map((id) => (
             <li key={id} className={phase !== 'ready' && phase !== 'spinning' && id === result ? 'picked' : ''}>
@@ -118,6 +117,7 @@ export default function Roulette({ run, onSpin, onResolve, onDone }) {
             </li>
           ))}
         </ul>
+        )}
 
         {error && <div className="alert">{error}</div>}
 

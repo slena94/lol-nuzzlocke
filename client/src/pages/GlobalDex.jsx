@@ -20,7 +20,7 @@ export default function GlobalDex() {
         Tous les champions rencontrés sur l’ensemble de vos runs ({dex?.runs ?? '…'}). Le Pokédex de chaque run est dans son onglet « Pokédex ».
       </p>
       {error && <div className="alert">{error}</div>}
-      {dex && <Pokedex killed={dex.killed} obtained={dex.obtained} scope="global" />}
+      {dex && <Pokedex seen={dex.seen} killed={dex.killed} obtained={dex.obtained} scope="global" />}
     </div>
   );
 }

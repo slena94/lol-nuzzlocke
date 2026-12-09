@@ -31,7 +31,18 @@ Voir **[DEPLOIEMENT.md](DEPLOIEMENT.md)** : GitHub + Vercel (site) + Turso (base
 - Un compte = une adresse e-mail + un mot de passe (8 caractères minimum, haché avec scrypt, jamais stocké en clair).
 - Chaque compte ne voit que **ses propres runs**, et peut lancer des runs avec autant de comptes Riot qu'il veut.
 - Session dans un cookie signé (`HttpOnly`, `SameSite=Lax`, `Secure` en ligne), valable 30 jours. Changer de mot de passe déconnecte les autres appareils.
-- « Mon compte » : changer de mot de passe, supprimer son compte et tous ses runs.
+- « Mon compte » : mot de passe, code de secours, suppression du compte et de tous ses runs.
+
+## Règles du jeu
+
+La page **`/regles`** (« Règles » dans le menu, « Lire les règles du jeu » sur l'écran de connexion) explique tout le défi aux joueurs, sans avoir besoin d'un compte. Ses chiffres viennent de la configuration du serveur (`RULES`, badges, barèmes) : modifier une règle dans `server/rules.js` met la page à jour.
+
+## Classements
+
+Page « Classements » : top 10 des runs selon trois critères, **champions découverts** (vus en partie), **champions capturés** et **note du run**.
+- **Mes runs** : vos runs, simulations comprises (signalées) ; un clic ouvre le run.
+- **Tous les joueurs** : les runs réels de tout le site (les simulations sont exclues), identifiés par le compte LoL utilisé pour le run. Les e-mails n'y apparaissent jamais.
+- À égalité : la note du run départage, puis le rang atteint, puis le run le plus ancien.
 - **Inscription sur invitation obligatoire.** Le code est stocké en base ; `INVITE_CODE` fixe le code de départ, puis les administrateurs le changent dans « Mon compte », qui fournit aussi un lien d'invitation pré-rempli.
 - **Mot de passe oublié, en autonomie** :
   - lien par e-mail (si SMTP est configuré), valable 1 h et à usage unique ;
@@ -74,7 +85,7 @@ Endpoints utilisés :
 | Défaite | Le champion joué meurt. Le rang ne bouge pas. |
 | Victoire | Une division de plus : Fer 4 → Fer 3 → Fer 2 → Fer 1 → Bronze 4… Il faut donc 4 victoires par palier (Fer, Bronze, Argent, Or, Platine, Émeraude, Diamant, Maître, Grand Maître). Seule une victoire fait avancer ; une défaite ne fait pas descendre. |
 | Games de capture | Parties 1 à 5, puis une sur 5 : 10, 15, 20… |
-| Capture | Les champions que **vous** avez achevés (dernier coup, d'après la timeline) sont candidats. S'il y en a plusieurs, la roulette choisit. Un champion déjà obtenu pendant le run, même mort ou relâché, n'est pas capturable. La capture a lieu même si la partie est perdue. |
+| Capture | Les champions que **vous** avez achevés (dernier coup, d'après la timeline) sont candidats. S'il y en a plusieurs, la roulette choisit ; s'il n'y en a qu'un, il rejoint l'équipe directement. Un champion déjà obtenu pendant le run, même mort ou relâché, n'est pas capturable. La capture a lieu même si la partie est perdue. |
 | Équipe pleine (6) | Après la roulette, vous relâchez un membre pour faire de la place ou vous laissez partir le nouveau. |
 | Obéissance | 5 au départ. −1 pour le champion joué, +1 pour chaque autre membre de l'équipe (max 5). |
 | Obéissance à 0 | Le champion désobéit : la partie est ignorée (ni victoire, ni mort). |
@@ -110,6 +121,7 @@ server/
   rules.js       moteur de règles (fonctions pures)
   badges.js      badges et points
   scoring.js     notes de partie et note de run
+  leaderboard.js classements (top 10)
   rules.test.js  tests
   riot.js        client API Riot (limitation de débit, cache, normalisation)
   mock.js        fournisseur de parties simulées
@@ -119,7 +131,9 @@ client/src/
   pages/RunPage.jsx   carte, équipe, cimetière, Pokédex, badges, stats, journal
   pages/GlobalDex.jsx Pokédex global
   pages/AuthPage.jsx  connexion / création de compte
-  pages/AccountPage.jsx  mot de passe, suppression du compte
+  pages/AccountPage.jsx  mot de passe, code de secours, suppression du compte
+  pages/RulesPage.jsx    règles du jeu (page publique)
+  pages/Leaderboard.jsx  classements (mes runs / tous les joueurs)
 scripts/
   import-runs.js      importer d'anciens runs JSON dans un compte
   reset-password.js   réinitialiser un mot de passe

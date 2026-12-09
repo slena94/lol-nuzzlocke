@@ -7,13 +7,17 @@ import RunPage from './pages/RunPage.jsx';
 import GlobalDex from './pages/GlobalDex.jsx';
 import AuthPage, { ResetPage } from './pages/AuthPage.jsx';
 import AccountPage from './pages/AccountPage.jsx';
+import Leaderboard from './pages/Leaderboard.jsx';
+import RulesPage from './pages/RulesPage.jsx';
 
 export default function App() {
   const [base, setBase] = useState(null); // config + champions (publics)
   const [user, setUser] = useState(undefined); // undefined = en cours de vérification, null = déconnecté
   const [error, setError] = useState(null);
   const nav = useNavigate();
-  const isReset = useLocation().pathname === '/reinitialiser';
+  const { pathname } = useLocation();
+  const isReset = pathname === '/reinitialiser';
+  const isRules = pathname === '/regles'; // lisible sans compte
 
   useEffect(() => {
     Promise.all([api.config(), api.champions()])
@@ -49,6 +53,13 @@ export default function App() {
           <nav className="topnav">
             <Link to="/">Runs</Link>
             <Link to="/pokedex">Pokédex</Link>
+            <Link to="/classements">Classements</Link>
+            <Link to="/regles">Règles</Link>
+          </nav>
+        )}
+        {!user && (
+          <nav className="topnav">
+            <Link to="/regles">Règles du jeu</Link>
           </nav>
         )}
         {base && !base.config.riotEnabled && <span className="pill pill-warn">Mode simulation — aucune clé API Riot</span>}
@@ -67,15 +78,17 @@ export default function App() {
       <main>
         {error && <div className="alert">Impossible de joindre le serveur : {error}</div>}
         {(!base || user === undefined) && !error && <div className="loading">Chargement de la Faille…</div>}
+        {base && user !== undefined && isRules && <RulesPage config={base.config} loggedIn={!!user} />}
         {base && user !== undefined && isReset && <ResetPage onAuth={(u) => (setUser(u), nav('/'))} />}
-        {base && user === null && !isReset && <AuthPage config={base.config} onAuth={setUser} />}
-        {ctx && !isReset && (
+        {base && user === null && !isReset && !isRules && <AuthPage config={base.config} onAuth={setUser} />}
+        {ctx && !isReset && !isRules && (
           <GameContext.Provider value={ctx}>
             <Routes>
               <Route path="/" element={<Home />} />
               <Route path="/run/:id" element={<RunPage />} />
               <Route path="/pokedex" element={<GlobalDex />} />
               <Route path="/compte" element={<AccountPage />} />
+              <Route path="/classements" element={<Leaderboard />} />
             </Routes>
           </GameContext.Provider>
         )}

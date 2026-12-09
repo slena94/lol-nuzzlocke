@@ -37,6 +37,8 @@ export const api = {
   recover: (body) => req('POST', '/auth/recover', body),
   newRecoveryCode: (password) => req('POST', '/auth/recovery-code', { password }),
   getInvite: () => req('GET', '/admin/invite'),
+  updateProfile: (body) => req('PATCH', '/auth/me', body),
+  leaderboard: (scope) => req('GET', `/leaderboard?scope=${scope}`),
   setInvite: (code) => req('PUT', '/admin/invite', { code }),
   champions: () => req('GET', '/champions'),
   runs: () => req('GET', '/runs'),
