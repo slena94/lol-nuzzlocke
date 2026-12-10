@@ -356,3 +356,16 @@ test('ancien run sans « vus » : migré sans erreur', () => {
   ensureRun(run);
   assert.deepEqual(run.pokedex.seen, {});
 });
+
+test('erreurs de démarrage : message clair, sans secret', async () => {
+  const { describeStartupError: d } = await import('./config.js');
+  assert.match(d(new Error('SESSION_SECRET manquant : …')), /SESSION_SECRET/);
+  assert.match(d(new Error('INVITE_CODE doit faire au moins 6 caractères.')), /INVITE_CODE/);
+  assert.match(d(Object.assign(new Error("URL_INVALID: The URL 'x' is not in a valid format"), { code: 'URL_INVALID' })), /DATABASE_URL est mal formée/);
+  assert.match(d(Object.assign(new TypeError('Invalid URL'), { code: 'ERR_INVALID_URL' })), /DATABASE_URL est mal formée/);
+  assert.match(d(Object.assign(new Error('Server returned HTTP status 401'), { code: 'SERVER_ERROR' })), /DATABASE_AUTH_TOKEN/);
+  assert.match(d(Object.assign(new TypeError('fetch failed'), { cause: { code: 'ENOTFOUND', message: 'getaddrinfo ENOTFOUND x.turso.io' } })), /introuvable/);
+  assert.match(d(new Error('boum')), /journaux/);
+  const secret = 'eyJhbGciOi-super-secret';
+  assert.ok(!d(new Error(`Server returned HTTP status 401 for token ${secret}`)).includes(secret));
+});

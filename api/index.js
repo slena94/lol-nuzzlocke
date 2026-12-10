@@ -1,6 +1,6 @@
 // Point d'entrée Vercel : toutes les requêtes /api/* arrivent ici (voir vercel.json).
 // L'application est créée une seule fois par instance, puis réutilisée entre les requêtes.
-import { loadConfig, seedInviteCode } from '../server/config.js';
+import { loadConfig, seedInviteCode, describeStartupError } from '../server/config.js';
 import { createDb } from '../server/db.js';
 import { createApp } from '../server/app.js';
 
@@ -23,9 +23,9 @@ export default async function handler(req, res) {
     return app(req, res);
   } catch (e) {
     appPromise = undefined; // nouvel essai à la prochaine requête
-    console.error(e);
+    console.error('[démarrage]', e);
     res.statusCode = 500;
     res.setHeader('content-type', 'application/json');
-    res.end(JSON.stringify({ error: 'Le serveur est mal configuré. Vérifiez les variables d’environnement sur Vercel.' }));
+    res.end(JSON.stringify({ error: `Le serveur est mal configuré. ${describeStartupError(e)}` }));
   }
 }

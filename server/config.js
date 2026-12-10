@@ -45,3 +45,22 @@ export function loadConfig() {
     smtp: { host: env.SMTP_HOST?.trim(), port: env.SMTP_PORT, user: env.SMTP_USER?.trim(), pass: env.SMTP_PASS, from: env.MAIL_FROM?.trim() },
   };
 }
+
+/**
+ * Traduit une erreur de démarrage en message clair pour l'administrateur.
+ * Indique la variable en cause, jamais sa valeur.
+ */
+export function describeStartupError(e) {
+  const msg = `${e?.message ?? ''} ${e?.cause?.message ?? ''}`;
+  const code = e?.code ?? e?.cause?.code ?? '';
+  if (/SESSION_SECRET/.test(msg)) return 'SESSION_SECRET est absent ou trop court (32 caractères minimum, générez-le avec « npm run secret »).';
+  if (/INVITE_CODE/.test(msg)) return 'INVITE_CODE est trop court (6 caractères minimum).';
+  if (/DATABASE_URL doit pointer/.test(msg)) return 'DATABASE_URL est absent : renseignez l’URL de votre base Turso (libsql://…).';
+  if (code === 'URL_INVALID' || code === 'ERR_INVALID_URL' || /Invalid URL|URL_INVALID/.test(msg))
+    return 'DATABASE_URL est mal formée : elle doit ressembler à libsql://nom-de-la-base-compte.turso.io (sans guillemets ni espaces).';
+  if (/\b401\b|\b403\b|unauthori[sz]ed|forbidden|jwt|token/i.test(msg))
+    return 'Turso refuse la connexion : DATABASE_AUTH_TOKEN est invalide ou a été révoqué. Créez un nouveau token Turso, mettez-le dans Vercel, puis redéployez.';
+  if (code === 'ENOTFOUND' || /\b404\b|not found|ENOTFOUND|getaddrinfo/i.test(msg))
+    return 'Base Turso introuvable : vérifiez DATABASE_URL (nom de la base, région) et que la base existe toujours.';
+  return 'Erreur inattendue au démarrage : consultez les journaux de la fonction sur Vercel (onglet Logs).';
+}
