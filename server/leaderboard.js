@@ -1,10 +1,11 @@
-// Classements des runs : champions découverts (vus), champions capturés, note du run.
+// Classements : runs (champions découverts, capturés, note du run) et champions (niveau le plus élevé).
 import { ensureRun, withDerived, rankOf } from './rules.js';
 
 export const CRITERIA = {
-  seen: { label: 'Champions découverts', value: (r) => r.derived.dex.seen },
-  captured: { label: 'Champions capturés', value: (r) => r.derived.dex.captured },
+  seen: { label: 'Pokémon découverts', value: (r) => r.derived.dex.seen },
+  captured: { label: 'Pokémon capturés', value: (r) => r.derived.dex.captured },
   note: { label: 'Note du run', value: (r) => r.derived.note.score },
+  levels: { label: 'Niveau des Pokémon' }, // classement de Pokémon (champions), pas de runs : voir championBoard
 };
 
 const LIMIT = 10;
@@ -20,8 +21,9 @@ export function buildLeaderboards(rows, { scope, viewerId }) {
     .filter(({ run }) => run.status !== 'starter' && run.gamesPlayed > 0)
     .filter(({ run }) => scope === 'me' || run.mode !== 'mock');
 
-  const out = {};
+  const out = { levels: championBoard(runs, viewerId) };
   for (const [key, c] of Object.entries(CRITERIA)) {
+    if (key === 'levels') continue;
     out[key] = runs
       .slice()
       .sort(
@@ -54,4 +56,53 @@ export function buildLeaderboards(rows, { scope, viewerId }) {
       });
   }
   return out;
+}
+
+const CHAMP_STATUS_ORDER = { team: 0, dead: 1, released: 2 };
+
+/**
+ * Top 10 des champions au plus haut niveau, tous runs confondus.
+ * À égalité : le plus de victoires, puis le moins de parties, puis encore dans l'équipe.
+ */
+function championBoard(runs, viewerId) {
+  const all = [];
+  for (const { run, userId } of runs) {
+    for (const c of run.champions) {
+      if (!c.stats.games) continue; // jamais joué : pas classé
+      all.push({ run, userId, c });
+    }
+  }
+  return all
+    .sort(
+      (a, b) =>
+        b.c.level - a.c.level ||
+        b.c.stats.wins - a.c.stats.wins ||
+        a.c.stats.games - b.c.stats.games ||
+        CHAMP_STATUS_ORDER[a.c.status] - CHAMP_STATUS_ORDER[b.c.status] ||
+        String(a.run.startedAt).localeCompare(String(b.run.startedAt)),
+    )
+    .slice(0, LIMIT)
+    .map(({ run, userId, c }, i) => {
+      const mine = userId === viewerId;
+      return {
+        position: i + 1,
+        value: c.level,
+        mine,
+        runId: mine ? run.id : null,
+        championId: c.championId,
+        nickname: c.nickname,
+        level: c.level,
+        herb: !!c.herb,
+        championStatus: c.status,
+        origin: c.acquired.type,
+        wins: c.stats.wins,
+        losses: c.stats.losses,
+        games: c.stats.games,
+        player: run.player.gameName,
+        riotId: `${run.player.gameName}#${run.player.tagLine}`,
+        simulation: run.mode === 'mock',
+        status: run.status,
+        rank: rankOf(run.stage).label,
+      };
+    });
 }

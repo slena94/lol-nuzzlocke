@@ -344,28 +344,28 @@ function RulesBox({ run }) {
         Toutes les règles, les badges et les notes sont expliqués sur la page <Link to="/regles">Règles du jeu</Link>.
       </p>
       <ul>
-        <li>Starter choisi parmi {rules.startersDrawn} champions tirés au sort.</li>
+        <li>Starter choisi parmi {rules.startersDrawn} Pokémon tirés au sort.</li>
         <li>
-          Seules les parties jouées avec un champion de l’équipe comptent. Une victoire fait monter d’une division (Fer 4 → Fer 3 → Fer 2 → Fer 1 → Bronze 4…) : il faut
-          donc 4 victoires par palier. Une défaite tue le champion joué, sans faire descendre.
+          Seules les parties jouées avec un Pokémon de l’équipe comptent. Une victoire fait monter d’une division (Fer 4 → Fer 3 → Fer 2 → Fer 1 → Bronze 4…) : il faut
+          donc 4 victoires par palier. Une défaite tue le Pokémon joué, sans faire descendre.
         </li>
         <li>
           Les {rules.captureFirstGames} premières parties sont des games de capture, puis une partie sur {rules.captureEvery}. Si vous gagnez une
-          game de capture, un champion que vous avez achevé (dernier coup) peut rejoindre l’équipe ; s’il y en a plusieurs, la roulette choisit. Une game de
-          capture perdue ne permet aucune capture. Les champions déjà obtenus pendant le run
+          game de capture, un Pokémon que vous avez achevé (dernier coup) peut rejoindre l’équipe ; s’il y en a plusieurs, la roulette choisit. Une game de
+          capture perdue ne permet aucune capture. Les Pokémon déjà obtenus pendant le run
           (même morts) ne sont pas capturables.
         </li>
         <li>
-          Obéissance : {rules.maxObedience} au départ, −1 pour le champion joué, +1 pour les autres membres de l’équipe (max {rules.maxObedience}). À 0, le
-          champion désobéit : la partie est ignorée.
+          Obéissance : {rules.maxObedience} au départ, −1 pour le Pokémon joué, +1 pour les autres membres de l’équipe (max {rules.maxObedience}). À 0, le
+          Pokémon désobéit : la partie est ignorée.
         </li>
-        <li>Une partie avec un champion hors équipe est une partie de repos : elle ne compte pas, mais toute l’équipe regagne 1 d’obéissance.</li>
+        <li>Une partie avec un Pokémon hors équipe est une partie de repos : elle ne compte pas, mais toute l’équipe regagne 1 d’obéissance.</li>
         <li>
-          Niveau : chaque champion commence au niveau {rules.startLevel} et gagne un niveau par victoire. Tous les {rules.herbEvery} niveaux, il reçoit une Herbe
+          Niveau : chaque Pokémon commence au niveau {rules.startLevel} et gagne un niveau par victoire. Tous les {rules.herbEvery} niveaux, il reçoit une Herbe
           rappel (une seule à la fois) : à sa prochaine défaite, il survit et l’herbe est consommée.
         </li>
         <li>
-          Négligence : +1 à chaque partie comptée jouée sans ce champion, remise à 0 quand il joue. À {rules.neglectLimit}, il quitte l’équipe.
+          Négligence : +1 à chaque partie comptée jouée sans ce Pokémon, remise à 0 quand il joue. À {rules.neglectLimit}, il quitte l’équipe.
         </li>
         <li>
           Mode du run : seules les parties {run?.queueMode === 'normal' ? 'normales (Draft, Aveugle, Partie rapide)' : run?.queueMode === 'ranked' ? 'classées (Solo/Duo, Flex)' : 'de la Faille'} comptent.
@@ -374,7 +374,7 @@ function RulesBox({ run }) {
           Chaque partie comptée reçoit une note (S+ à D) calculée sur le KDA, la participation aux kills, la part des dégâts, les CS/min et la victoire. La note du run
           combine le rang atteint (40), la moyenne des parties (25), les badges (20) et le taux de victoire (15).
         </li>
-        <li>Équipe de {rules.maxTeam} champions maximum. Remakes et modes hors Faille de l’invocateur (ARAM, Arena…) sont ignorés.</li>
+        <li>Équipe de {rules.maxTeam} Pokémon maximum. Remakes et modes hors Faille de l’invocateur (ARAM, Arena…) sont ignorés.</li>
         <li>
           {rules.tiers.at(-1).name} n’a pas de fin : on y cumule les victoires. Le run ne s’arrête que lorsque toute l’équipe est morte (ou en cas d’abandon).
         </li>

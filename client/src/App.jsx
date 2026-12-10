@@ -11,7 +11,7 @@ import Leaderboard from './pages/Leaderboard.jsx';
 import RulesPage from './pages/RulesPage.jsx';
 
 export default function App() {
-  const [base, setBase] = useState(null); // config + champions (publics)
+  const [base, setBase] = useState(null); // config + liste des champions (publiques)
   const [user, setUser] = useState(undefined); // undefined = en cours de vérification, null = déconnecté
   const [error, setError] = useState(null);
   const nav = useNavigate();

@@ -68,7 +68,7 @@ export default function MatchLog({ run }) {
                     {m.championDied && <span className="fx bad">✝ {name} est mort</span>}
                     {m.neglectReleased?.map((uid) => (
                       <span key={uid} className="fx bad">
-                        {byUid[uid] ? displayName(dd, byUid[uid]) : 'Un champion'} libéré par négligence
+                        {byUid[uid] ? displayName(dd, byUid[uid]) : 'Un Pokémon'} libéré par négligence
                       </span>
                     ))}
                     {m.newInDex?.length > 0 && (
@@ -86,7 +86,7 @@ export default function MatchLog({ run }) {
                     })}
                     {m.capture?.outcome === 'defeat' && <span className="fx">Game de capture perdue : pas de capture</span>}
                     {m.capture && m.capture.outcome === 'none' && (
-                      <span className="fx">{m.capture.killed?.length ? 'Aucun nouveau champion capturable' : 'Aucun kill, pas de capture'}</span>
+                      <span className="fx">{m.capture.killed?.length ? 'Aucun nouveau Pokémon capturable' : 'Aucun kill, pas de capture'}</span>
                     )}
                     {m.capture?.result && (
                       <span className="fx cap">

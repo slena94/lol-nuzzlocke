@@ -19,7 +19,7 @@ export default function SimPanel({ run, onSimulate, busy }) {
       </div>
       <div className="sim-row">
         <label>
-          Champion joué
+          Pokémon joué
           <select value={selected} onChange={(e) => setChamp(e.target.value)}>
             {team.map((c) => (
               <option key={c.uid} value={c.championId}>

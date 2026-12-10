@@ -545,3 +545,8 @@ input[type='range'] { padding: 0; accent-color: var(--gold); }
   .rules-page { grid-template-columns: 1fr; }
   .rules-toc { position: static; }
 }
+
+.lb-champ { display: flex; align-items: center; gap: 0.6rem; }
+.lb-champ span { display: flex; flex-direction: column; line-height: 1.2; }
+.lb-champ b { color: var(--gold-hi); }
+.lb-champ small { color: var(--muted); font-size: 0.75rem; }

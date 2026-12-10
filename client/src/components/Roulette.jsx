@@ -61,7 +61,7 @@ export default function Roulette({ run, onSpin, onResolve, onDone }) {
     <div className="modal-backdrop">
       <div className="modal roulette-modal">
         <h2>Game de capture n°{p?.gameNumber}</h2>
-        {n > 1 && <p className="muted">Vous avez achevé {n} champions différents. La roulette décide lequel rejoint votre équipe.</p>}
+        {n > 1 && <p className="muted">Vous avez achevé {n} Pokémon différents. La roulette décide lequel rejoint votre équipe.</p>}
 
         {n > 1 && (
         <div className="wheel-zone">
@@ -144,7 +144,7 @@ export default function Roulette({ run, onSpin, onResolve, onDone }) {
             <p>
               <strong>{resultName}</strong> veut vous rejoindre, mais votre équipe est pleine ({rules.maxTeam}/{rules.maxTeam}).
               <br />
-              Relâchez un champion pour lui faire de la place, ou laissez-le partir.
+              Relâchez un Pokémon pour lui faire de la place, ou laissez-le partir.
             </p>
             <div className="release-grid">
               {team.map((c) => (

@@ -24,7 +24,7 @@ export default function StatsPanel({ run }) {
         <Kpi label="Parties comptées" value={counted.length} />
         <Kpi label="Victoires" value={`${wins} (${pct(wins, counted.length)} %)`} />
         <Kpi label="KDA global" value={counted.length ? kda(tot) : '—'} />
-        <Kpi label="Champions capturés" value={run.champions.filter((c) => c.acquired.type === 'capture').length} />
+        <Kpi label="Pokémon capturés" value={run.champions.filter((c) => c.acquired.type === 'capture').length} />
         <Kpi label="Morts" value={run.champions.filter((c) => c.status === 'dead').length} />
         <Kpi label="Temps de jeu" value={`${Math.round(tot.timePlayed / 60)} min`} />
         <Kpi label="Meilleure série" value={`${run.counters?.bestWinStreak ?? 0} V`} />
@@ -36,7 +36,7 @@ export default function StatsPanel({ run }) {
         <table className="stats-table">
           <thead>
             <tr>
-              <th>Champion</th>
+              <th>Pokémon</th>
               <th>Statut</th>
               <th>Niv.</th>
               <th>Note moy.</th>

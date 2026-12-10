@@ -162,7 +162,7 @@ export function ensureRun(run) {
 
 export function chooseStarter(run, championId) {
   if (run.status !== 'starter') throw fail('Le starter a déjà été choisi.');
-  if (!run.starterChoices.includes(String(championId))) throw fail('Ce champion ne fait pas partie du tirage.');
+  if (!run.starterChoices.includes(String(championId))) throw fail('Ce Pokémon ne fait pas partie du tirage.');
   const now = new Date().toISOString();
   run.champions.push(newChampion(championId, { type: 'starter', game: 0, at: now }));
   run.pokedex.obtained[String(championId)] = { via: 'starter', game: 0 };
@@ -203,7 +203,7 @@ export function classifyMatch(run, m, rules = RULES) {
   const champ = team(run).find((c) => c.championId === champId);
   if (!champ) {
     const owned = run.champions.find((c) => c.championId === champId);
-    const why = owned?.status === 'dead' ? 'champion mort' : owned?.status === 'released' ? 'champion relâché' : 'hors équipe';
+    const why = owned?.status === 'dead' ? 'Pokémon mort' : owned?.status === 'released' ? 'Pokémon relâché' : 'hors équipe';
     return { kind: 'rest', reason: `Partie de repos (${why})` };
   }
   if (champ.obedience <= 0) return { kind: 'disobey', champ, reason: 'Désobéissance : obéissance à 0' };
@@ -411,11 +411,11 @@ export function resolveCapture(run, { replaceUid = null, decline = false } = {},
   if (decline) {
     outcome = 'declined';
   } else if (full && !replaceUid) {
-    throw fail('Équipe pleine : choisissez un champion à relâcher ou refusez la capture.');
+    throw fail('Équipe pleine : choisissez un Pokémon à relâcher ou refusez la capture.');
   } else {
     if (full) {
       const out = team(run).find((c) => c.uid === replaceUid);
-      if (!out) throw fail('Champion à relâcher introuvable dans l’équipe.');
+      if (!out) throw fail('Pokémon à relâcher introuvable dans l’équipe.');
       release(run, out, 'replaced', p.gameNumber);
       outcome = 'replaced';
       if (entry) entry.capture.replacedUid = out.uid;
@@ -436,7 +436,7 @@ export function resolveCapture(run, { replaceUid = null, decline = false } = {},
 
 export function renameChampion(run, uid, nickname) {
   const c = run.champions.find((x) => x.uid === uid);
-  if (!c) throw fail('Champion introuvable.');
+  if (!c) throw fail('Pokémon introuvable.');
   const clean = String(nickname ?? '').trim().slice(0, 24);
   c.nickname = clean || null;
   return c;

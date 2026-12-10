@@ -1,6 +1,6 @@
 # Nuzlocke de la Faille
 
-Un Nuzlocke challenge pour League of Legends. Le site lit vos parties via l'API Riot et applique les règles automatiquement : starter tiré au sort, mort définitive, captures à la roulette, obéissance et montée en classement, de Fer 4 à Challenger.
+Un Nuzlocke challenge pour League of Legends. Sur le site, les champions sont appelés **Pokémon** (le Nuzlocke vient de Pokémon). Le site lit vos parties via l'API Riot et applique les règles automatiquement : starter tiré au sort, mort définitive, captures à la roulette, obéissance et montée en classement, de Fer 4 à Challenger.
 
 ## Démarrage rapide (en local)
 
@@ -39,9 +39,9 @@ La page **`/regles`** (« Règles » dans le menu, « Lire les règles du jeu »
 
 ## Classements
 
-Page « Classements » : top 10 des runs selon trois critères, **champions découverts** (vus en partie), **champions capturés** et **note du run**.
+Page « Classements » : top 10 des runs selon trois critères, **champions découverts** (vus en partie), **champions capturés** et **note du run**, plus un top 10 des **Pokémon au plus haut niveau** (surnom du Pokémon et nom du dresseur).
 - **Mes runs** : vos runs, simulations comprises (signalées) ; un clic ouvre le run.
-- **Tous les joueurs** : les runs réels de tout le site (les simulations sont exclues), identifiés par le compte LoL utilisé pour le run. Les e-mails n'y apparaissent jamais.
+- **Tous les joueurs** : les runs réels de tout le site (les simulations sont exclues), identifiés par leur nom de dresseur (le compte LoL utilisé pour le run). Les e-mails n'y apparaissent jamais.
 - À égalité : la note du run départage, puis le rang atteint, puis le run le plus ancien.
 - **Inscription sur invitation obligatoire.** Le code est stocké en base ; `INVITE_CODE` fixe le code de départ, puis les administrateurs le changent dans « Mon compte », qui fournit aussi un lien d'invitation pré-rempli.
 - **Mot de passe oublié, en autonomie** :

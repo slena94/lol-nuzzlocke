@@ -365,3 +365,30 @@ test('classements : top 10 personnel et global, sans fuite de données', async (
   assert.equal(mineB.boards.seen[0].simulation, true, 'simulation visible et signalée dans mon classement');
   assert.equal((await client(s.base)('GET', '/api/leaderboard?scope=global')).status, 401);
 });
+
+test('classement des champions par niveau (mes runs et global)', async (t) => {
+  const s = await startServer(t);
+  const a = client(s.base);
+  const b = client(s.base);
+  const ua = (await reg(a, 'a@test.fr')).data;
+  const ub = (await reg(b, 'b@test.fr')).data;
+  const ra = craftRun({ seen: 10, wins: 7, gameName: 'Sacha' }); // starter niveau 8
+  ra.champions[0].nickname = 'Pikachu';
+  const rb = craftRun({ seen: 10, wins: 4, gameName: 'Ondine' }); // niveau 5
+  rb.champions[0].nickname = 'Stari';
+  const rsim = craftRun({ seen: 10, wins: 12, gameName: 'Simu' }); // niveau 13, mais simulation
+  rsim.mode = 'mock';
+  await s.db.runs.insert(withDerived(ra), ua.id);
+  await s.db.runs.insert(withDerived(rb), ub.id);
+  await s.db.runs.insert(withDerived(rsim), ub.id);
+
+  const global = (await a('GET', '/api/leaderboard?scope=global')).data.boards.levels;
+  assert.deepEqual(global.map((e) => [e.nickname, e.player, e.level]), [['Pikachu', 'Sacha', 8], ['Stari', 'Ondine', 5]]);
+  assert.equal(global[0].mine, true);
+  assert.ok(global[0].runId);
+  assert.equal(global[1].runId, null);
+  assert.ok(!JSON.stringify(global).includes('@test.fr'));
+
+  const mineB = (await b('GET', '/api/leaderboard?scope=me')).data.boards.levels;
+  assert.deepEqual(mineB.map((e) => [e.player, e.level, e.simulation]), [['Simu', 13, true], ['Ondine', 5, false]]);
+});

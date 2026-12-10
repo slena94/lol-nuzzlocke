@@ -43,7 +43,7 @@ export default function ChampionCard({ champ, onRename, readOnly, highlight }) {
       {inTeam && (
         <>
           <Obedience value={champ.obedience} max={rules.maxObedience} />
-          <div className={`neglect ${champ.neglect >= rules.neglectLimit - 3 ? 'warn' : ''}`} title="Parties consécutives sans jouer ce champion">
+          <div className={`neglect ${champ.neglect >= rules.neglectLimit - 3 ? 'warn' : ''}`} title="Parties consécutives sans jouer ce Pokémon">
             <span>Négligence</span>
             <div className="neglect-bar">
               <div style={{ width: `${neglectPct}%` }} />

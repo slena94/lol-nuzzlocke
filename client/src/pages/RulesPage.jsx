@@ -61,7 +61,7 @@ export default function RulesPage({ config, loggedIn }) {
         <h1>Règles du Nuzlocke de la Faille</h1>
         <p className="lead">
           Un Nuzlocke est un défi venu de Pokémon : on ne joue qu’avec les créatures attrapées en chemin, et celles qui tombent au combat sont perdues pour
-          toujours. Ici, les créatures sont vos champions League of Legends et les combats, vos vraies parties. Le site lit vos parties via l’API officielle de
+          toujours. Ici, vos <b>Pokémon</b> sont les champions de League of Legends, et les combats sont vos vraies parties. Le site lit vos parties via l’API officielle de
           Riot et applique les règles automatiquement.
         </p>
 
@@ -69,22 +69,22 @@ export default function RulesPage({ config, loggedIn }) {
           <h2>En bref</h2>
           <ul>
             <li>
-              Vous commencez avec <b>1 champion</b>, choisi parmi {r.startersDrawn} tirés au sort.
+              Vous commencez avec <b>1 Pokémon</b>, choisi parmi {r.startersDrawn} tirés au sort.
             </li>
             <li>
-              Vous ne pouvez jouer <b>que les champions de votre équipe</b> ({r.maxTeam} maximum).
+              Vous ne pouvez jouer <b>que les Pokémon de votre équipe</b> ({r.maxTeam} maximum).
             </li>
             <li>
-              <b>Défaite = le champion joué meurt</b>, définitivement.
+              <b>Défaite = le Pokémon joué meurt</b>, définitivement.
             </li>
             <li>
               <b>Victoire = +1 division</b> : de Fer 4 jusqu’à {top}, {toTop} victoires plus loin.
             </li>
             <li>
-              <b>Games de capture</b> : si vous les gagnez, un champion que vous avez tué peut rejoindre l’équipe.
+              <b>Games de capture</b> : si vous les gagnez, un Pokémon que vous avez tué peut rejoindre l’équipe.
             </li>
             <li>
-              Un champion joué trop souvent <b>désobéit</b> ; un champion jamais joué <b>s’en va</b>.
+              Un Pokémon joué trop souvent <b>désobéit</b> ; un Pokémon jamais joué <b>s’en va</b>.
             </li>
             <li>
               Le run s’arrête quand <b>toute l’équipe est morte</b>.
@@ -110,7 +110,7 @@ export default function RulesPage({ config, loggedIn }) {
               </ul>
             </li>
             <li>
-              Le site tire <b>{r.startersDrawn} champions au hasard</b>. Vous en choisissez un : c’est votre <b>starter</b>, votre seul champion au départ.
+              Le site tire <b>{r.startersDrawn} Pokémon au hasard</b>. Vous en choisissez un : c’est votre <b>starter</b>, votre seul Pokémon au départ.
             </li>
             <li>Les parties jouées avant le choix du starter ne comptent pas. Jouez ensuite normalement, puis revenez synchroniser.</li>
           </ol>
@@ -130,19 +130,19 @@ export default function RulesPage({ config, loggedIn }) {
               <tbody>
                 <tr>
                   <td>
-                    <b>Partie comptée</b> : bon mode de jeu, champion vivant de votre équipe, obéissance supérieure à 0
+                    <b>Partie comptée</b> : bon mode de jeu, Pokémon vivant de votre équipe, obéissance supérieure à 0
                   </td>
                   <td>Toutes les règles s’appliquent : rang, mort, capture, obéissance, négligence, niveau, note, badges.</td>
                 </tr>
                 <tr>
                   <td>
-                    <b>Partie de repos</b> : bon mode de jeu, mais champion hors de votre équipe (jamais obtenu, mort ou relâché)
+                    <b>Partie de repos</b> : bon mode de jeu, mais Pokémon hors de votre équipe (jamais obtenu, mort ou relâché)
                   </td>
                   <td>Ne compte pas, mais toute l’équipe regagne 1 point d’obéissance.</td>
                 </tr>
                 <tr>
                   <td>
-                    <b>Désobéissance</b> : champion de l’équipe dont l’obéissance est à 0
+                    <b>Désobéissance</b> : Pokémon de l’équipe dont l’obéissance est à 0
                   </td>
                   <td>Partie ignorée : ni victoire, ni mort.</td>
                 </tr>
@@ -166,7 +166,7 @@ export default function RulesPage({ config, loggedIn }) {
               <b>Victoire</b> : vous montez d’une division. Fer 4 → Fer 3 → Fer 2 → Fer 1 → Bronze 4… Il faut donc <b>4 victoires par palier</b>.
             </li>
             <li>
-              <b>Défaite</b> : le champion joué <b>meurt</b> et va au cimetière. Votre rang ne descend pas.
+              <b>Défaite</b> : le Pokémon joué <b>meurt</b> et va au cimetière. Votre rang ne descend pas.
             </li>
             <li>
               Paliers : {tiers.map((t) => t.name).join(' → ')}. {top} est atteint après <b>{toTop} victoires</b> et <b>n’a pas de fin</b> : on y cumule les
@@ -183,21 +183,21 @@ export default function RulesPage({ config, loggedIn }) {
               {captureList.join(', ')}… La carte du run indique quand arrive la prochaine.
             </li>
             <li>
-              Il faut <b>gagner</b> la game de capture. Chaque champion que <b>vous avez achevé</b> (dernier coup, pas les assistances) devient alors
+              Il faut <b>gagner</b> la game de capture. Chaque Pokémon que <b>vous avez achevé</b> (dernier coup, pas les assistances) devient alors
               capturable.
             </li>
             <li>
-              <b>Game de capture perdue = aucune capture</b>, même si vous avez tué des champions. Ces kills comptent quand même dans votre Pokédex.
+              <b>Game de capture perdue = aucune capture</b>, même si vous avez tué des Pokémon. Ces kills comptent quand même dans votre Pokédex.
             </li>
             <li>
-              Un champion <b>déjà obtenu pendant le run</b> n’est pas capturable, même s’il est mort ou relâché depuis : chaque champion ne s’attrape qu’une
+              Un Pokémon <b>déjà obtenu pendant le run</b> n’est pas capturable, même s’il est mort ou relâché depuis : chaque Pokémon ne s’attrape qu’une
               fois par run.
             </li>
             <li>
-              <b>Un seul</b> champion capturable : il rejoint l’équipe directement. <b>Plusieurs</b> : une <b>roulette</b> tire celui qui vous rejoint.
+              <b>Un seul</b> Pokémon capturable : il rejoint l’équipe directement. <b>Plusieurs</b> : une <b>roulette</b> tire celui qui vous rejoint.
             </li>
-            <li>Aucun kill, ou seulement des champions déjà obtenus : pas de capture cette fois.</li>
-            <li>Un champion capturé arrive avec une obéissance de {r.maxObedience}, au niveau {r.startLevel}, sans négligence.</li>
+            <li>Aucun kill, ou seulement des Pokémon déjà obtenus : pas de capture cette fois.</li>
+            <li>Un Pokémon capturé arrive avec une obéissance de {r.maxObedience}, au niveau {r.startLevel}, sans négligence.</li>
           </ul>
         </section>
 
@@ -205,11 +205,11 @@ export default function RulesPage({ config, loggedIn }) {
           <h2>L’équipe</h2>
           <ul>
             <li>
-              <b>{r.maxTeam} champions maximum</b>. Si l’équipe est pleine lors d’une capture, vous choisissez qui <b>relâcher</b> pour faire de la place,
+              <b>{r.maxTeam} Pokémon maximum</b>. Si l’équipe est pleine lors d’une capture, vous choisissez qui <b>relâcher</b> pour faire de la place,
               ou vous laissez partir le nouveau.
             </li>
-            <li>Un champion relâché quitte définitivement le run (on ne peut pas le recapturer).</li>
-            <li>Vous pouvez <b>renommer</b> vos champions : cliquez sur leur nom dans la carte du champion.</li>
+            <li>Un Pokémon relâché quitte définitivement le run (on ne peut pas le recapturer).</li>
+            <li>Vous pouvez <b>renommer</b> vos Pokémon (leur donner un surnom) : cliquez sur leur nom dans leur carte.</li>
           </ul>
         </section>
 
@@ -217,18 +217,18 @@ export default function RulesPage({ config, loggedIn }) {
           <h2>Obéissance</h2>
           <ul>
             <li>
-              Chaque champion a une obéissance de <b>0 à {r.maxObedience}</b> (au départ : {r.maxObedience}).
+              Chaque Pokémon a une obéissance de <b>0 à {r.maxObedience}</b> (au départ : {r.maxObedience}).
             </li>
             <li>
-              À chaque partie comptée : <b>−1</b> pour le champion joué, <b>+1</b> pour chaque autre membre de l’équipe (sans dépasser {r.maxObedience}).
+              À chaque partie comptée : <b>−1</b> pour le Pokémon joué, <b>+1</b> pour chaque autre membre de l’équipe (sans dépasser {r.maxObedience}).
             </li>
             <li>
-              À <b>0</b>, le champion <b>désobéit</b> : une partie jouée avec lui est ignorée. Jouez d’autres champions, ou faites une partie de repos, pour le
+              À <b>0</b>, le Pokémon <b>désobéit</b> : une partie jouée avec lui est ignorée. Jouez d’autres Pokémon, ou faites une partie de repos, pour le
               calmer.
             </li>
           </ul>
           <p className="example">
-            Exemple : avec seulement votre starter, après {r.maxObedience} parties d’affilée il tombe à 0. Une partie de repos avec n’importe quel champion
+            Exemple : avec seulement votre starter, après {r.maxObedience} parties d’affilée il tombe à 0. Une partie de repos avec n’importe quel Pokémon
             hors équipe lui rend 1 point.
           </p>
         </section>
@@ -236,13 +236,13 @@ export default function RulesPage({ config, loggedIn }) {
         <section id="negligence">
           <h2>Négligence</h2>
           <ul>
-            <li>Chaque champion de l’équipe a une note de négligence, à 0 au départ.</li>
+            <li>Chaque Pokémon de l’équipe a une note de négligence, à 0 au départ.</li>
             <li>
-              À chaque partie comptée <b>jouée avec un autre champion</b>, elle augmente de 1. Elle revient à 0 dès que vous jouez ce champion. Les parties de
+              À chaque partie comptée <b>jouée avec un autre Pokémon</b>, elle augmente de 1. Elle revient à 0 dès que vous jouez ce Pokémon. Les parties de
               repos ne l’augmentent pas.
             </li>
             <li>
-              À <b>{r.neglectLimit}</b>, le champion se sent abandonné et <b>quitte l’équipe</b> (relâché). La barre devient rouge quand il approche de la
+              À <b>{r.neglectLimit}</b>, le Pokémon se sent abandonné et <b>quitte l’équipe</b> (relâché). La barre devient rouge quand il approche de la
               limite.
             </li>
           </ul>
@@ -252,13 +252,13 @@ export default function RulesPage({ config, loggedIn }) {
           <h2>Niveaux et Herbe rappel</h2>
           <ul>
             <li>
-              Chaque champion commence au <b>niveau {r.startLevel}</b> et gagne <b>1 niveau par victoire</b> avec lui.
+              Chaque Pokémon commence au <b>niveau {r.startLevel}</b> et gagne <b>1 niveau par victoire</b> avec lui.
             </li>
             <li>
               Aux niveaux <b>{herbLevels.join(', ')}…</b>, il reçoit une <b>Herbe rappel</b> 🌿, s’il n’en a pas déjà une : elles ne se cumulent pas.
             </li>
             <li>
-              À sa prochaine <b>défaite</b>, l’herbe est consommée et <b>le champion survit</b>. La défaite compte quand même (pas de division gagnée).
+              À sa prochaine <b>défaite</b>, l’herbe est consommée et <b>le Pokémon survit</b>. La défaite compte quand même (pas de division gagnée).
             </li>
           </ul>
         </section>
@@ -267,7 +267,7 @@ export default function RulesPage({ config, loggedIn }) {
           <h2>Fin du run</h2>
           <ul>
             <li>
-              Le run est <b>perdu</b> quand plus aucun champion n’est vivant dans l’équipe.
+              Le run est <b>perdu</b> quand plus aucun Pokémon n’est vivant dans l’équipe.
             </li>
             <li>Comme {top} n’a pas de fin, le but est d’aller le plus loin possible.</li>
             <li>Vous pouvez aussi abandonner un run : il reste dans votre historique.</li>
@@ -293,7 +293,7 @@ export default function RulesPage({ config, loggedIn }) {
                   <td>20 pts</td>
                 </tr>
                 <tr>
-                  <td>Part des dégâts de l’équipe aux champions, pleine à 30 %</td>
+                  <td>Part des dégâts infligés par votre équipe aux adversaires, pleine à 30 %</td>
                   <td>20 pts</td>
                 </tr>
                 <tr>
@@ -362,7 +362,7 @@ export default function RulesPage({ config, loggedIn }) {
 
         <section id="pokedex">
           <h2>Pokédex</h2>
-          <p>Chaque run a son Pokédex, et un Pokédex global cumule tous vos runs. Un champion peut être :</p>
+          <p>Chaque run a son Pokédex, et un Pokédex global cumule tous vos runs. Un Pokémon peut être :</p>
           <ul>
             <li>
               <b>Vu</b> : présent dans une de vos parties comptées, allié ou adversaire.
@@ -371,7 +371,7 @@ export default function RulesPage({ config, loggedIn }) {
               <b>Tué</b> : achevé par vous au moins une fois (avec le nombre de fois).
             </li>
             <li>
-              <b>Obtenu</b> : votre starter (★) ou un champion capturé (◎).
+              <b>Obtenu</b> : votre starter (★) ou un Pokémon capturé (◎).
             </li>
             <li>
               <b>Dans l’équipe</b> : actuellement dans votre équipe (♥).
@@ -383,10 +383,14 @@ export default function RulesPage({ config, loggedIn }) {
           <h2>Classements</h2>
           <ul>
             <li>
-              Top 10 des runs selon trois critères : <b>champions découverts</b> (vus), <b>champions capturés</b> et <b>note du run</b>.
+              Top 10 des runs selon trois critères : <b>Pokémon découverts</b> (vus), <b>Pokémon capturés</b> et <b>note du run</b>.
             </li>
             <li>
-              <b>Mes runs</b> : vos 10 meilleurs runs. <b>Tous les joueurs</b> : les 10 meilleurs runs du site, identifiés par le compte LoL utilisé.
+              Top 10 des <b>Pokémon au plus haut niveau</b>, avec leur surnom et le nom de leur dresseur. À égalité de niveau : le plus de victoires, puis
+              le moins de parties jouées. Les Pokémon jamais joués ne sont pas classés.
+            </li>
+            <li>
+              <b>Mes runs</b> : vos 10 meilleurs runs. <b>Tous les joueurs</b> : les 10 meilleurs du site. Le <b>nom de dresseur</b> est celui du compte LoL utilisé pour le run.
             </li>
             <li>À égalité, la note du run départage, puis le rang atteint. Les runs en mode simulation ne comptent pas dans le classement commun.</li>
           </ul>
@@ -417,9 +421,9 @@ export default function RulesPage({ config, loggedIn }) {
             <p>Non. Seules les parties commencées après le choix du starter sont prises en compte.</p>
           </details>
           <details>
-            <summary>J’ai joué un champion qui n’est pas dans mon équipe.</summary>
+            <summary>J’ai joué un Pokémon qui n’est pas dans mon équipe.</summary>
             <p>
-              C’est une partie de repos : elle ne compte ni pour le rang ni pour la mort, mais tous vos champions regagnent 1 point d’obéissance. Pratique quand
+              C’est une partie de repos : elle ne compte ni pour le rang ni pour la mort, mais tous vos Pokémon regagnent 1 point d’obéissance. Pratique quand
               ils sont fatigués.
             </p>
           </details>
@@ -432,15 +436,15 @@ export default function RulesPage({ config, loggedIn }) {
             <p>Elle est ignorée, quel que soit le résultat.</p>
           </details>
           <details>
-            <summary>J’ai perdu une game de capture alors que j’avais tué des champions.</summary>
-            <p>Pas de capture : seule une victoire permet de capturer. Les champions tués sont tout de même ajoutés à votre Pokédex.</p>
+            <summary>J’ai perdu une game de capture alors que j’avais tué des Pokémon.</summary>
+            <p>Pas de capture : seule une victoire permet de capturer. Les Pokémon tués sont tout de même ajoutés à votre Pokédex.</p>
           </details>
           <details>
-            <summary>J’ai tué un champion déjà mort dans mon run, puis-je le recapturer ?</summary>
-            <p>Non : un champion ne peut être obtenu qu’une fois par run, même s’il est mort ou a été relâché.</p>
+            <summary>J’ai tué un Pokémon déjà mort dans mon run, puis-je le recapturer ?</summary>
+            <p>Non : un Pokémon ne peut être obtenu qu’une fois par run, même s’il est mort ou a été relâché.</p>
           </details>
           <details>
-            <summary>Mon champion a une Herbe rappel et je perds : que se passe-t-il ?</summary>
+            <summary>Mon Pokémon a une Herbe rappel et je perds : que se passe-t-il ?</summary>
             <p>Il survit et l’herbe disparaît. Vous ne gagnez pas de division, et il faudra atteindre le prochain palier de niveaux pour en avoir une autre.</p>
           </details>
           <details>

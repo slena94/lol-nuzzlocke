@@ -60,9 +60,9 @@ export default function Pokedex({ seen = {}, killed, obtained, team = [], scope 
   return (
     <div className="dex">
       <div className="dex-counters">
-        <DexBar label="Champions vus" value={anySeen.size} total={total} cls="seen" />
-        <DexBar label="Champions tués" value={Object.keys(killed).length} total={total} cls="killed" />
-        <DexBar label="Champions obtenus" value={Object.keys(obtained).length} total={total} cls="obtained" sub={`dont ${nCaptured} capturé${nCaptured > 1 ? 's' : ''}`} />
+        <DexBar label="Pokémon vus" value={anySeen.size} total={total} cls="seen" />
+        <DexBar label="Pokémon tués" value={Object.keys(killed).length} total={total} cls="killed" />
+        <DexBar label="Pokémon obtenus" value={Object.keys(obtained).length} total={total} cls="obtained" sub={`dont ${nCaptured} capturé${nCaptured > 1 ? 's' : ''}`} />
       </div>
       <div className="dex-tools">
         <div className="seg-control dex-filter" style={{ gridTemplateColumns: `repeat(${filters.length}, auto)` }}>
@@ -72,7 +72,7 @@ export default function Pokedex({ seen = {}, killed, obtained, team = [], scope 
             </button>
           ))}
         </div>
-        <input className="dex-search" placeholder="Rechercher un champion…" value={q} onChange={(e) => setQ(e.target.value)} />
+        <input className="dex-search" placeholder="Rechercher un Pokémon…" value={q} onChange={(e) => setQ(e.target.value)} />
       </div>
       <ul className="dex-legend">
         {Object.entries(STATES)
@@ -99,7 +99,7 @@ export default function Pokedex({ seen = {}, killed, obtained, team = [], scope 
           );
         })}
       </ul>
-      {!shown.length && <p className="muted">Aucun champion ne correspond.</p>}
+      {!shown.length && <p className="muted">Aucun Pokémon ne correspond.</p>}
     </div>
   );
 }

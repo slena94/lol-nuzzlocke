@@ -58,8 +58,8 @@ export default function Home() {
         <div>
           <h1>Nuzlocke de la Faille</h1>
           <p>
-            Un starter tiré au sort, des champions capturés au combat, et chaque défaite est définitive. Grimpez de Fer 4 à {rules.tiers.at(-1).name}, une
-            division par victoire. Au sommet, le run continue jusqu’à la chute de votre dernier champion.
+            Un starter tiré au sort, des Pokémon capturés au combat, et chaque défaite est définitive. Grimpez de Fer 4 à {rules.tiers.at(-1).name}, une
+            division par victoire. Au sommet, le run continue jusqu’à la chute de votre dernier Pokémon.
           </p>
         </div>
         <form className="new-run" onSubmit={create}>
@@ -197,9 +197,9 @@ function RunCard({ r, onDelete }) {
           </span>
         </div>
         <div className="run-card-dex">
-          <span title="Champions différents rencontrés en partie">👁 {r.dex.seen ?? r.dex.killed} vus</span>
-          <span title="Champions différents tués">⚔ {r.dex.killed} tués</span>
-          <span title="Champions différents obtenus (starter et captures)">◎ {r.dex.obtained} obtenus</span>
+          <span title="Pokémon différents rencontrés en partie">👁 {r.dex.seen ?? r.dex.killed} vus</span>
+          <span title="Pokémon différents tués">⚔ {r.dex.killed} tués</span>
+          <span title="Pokémon différents obtenus (starter et captures)">◎ {r.dex.obtained} obtenus</span>
         </div>
         <div className="run-card-team">
           {r.starter && <ChampIcon id={r.starter.championId} size={34} title="Starter" className="starter-ring" dead={!r.team.some((c) => c.championId === r.starter.championId)} />}

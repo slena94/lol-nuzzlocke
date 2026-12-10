@@ -8,7 +8,7 @@ export default function StarterPick({ run, onChoose }) {
     <section className="starter">
       <h1>Choisissez votre starter</h1>
       <p className="muted">
-        Trois champions ont été tirés au sort. Celui que vous choisissez sera votre seul compagnon au début du run. Les parties
+        Trois Pokémon ont été tirés au sort. Celui que vous choisissez sera votre seul compagnon au début du run. Les parties
         jouées avant ce choix ne comptent pas.
       </p>
       <div className="starter-grid">
