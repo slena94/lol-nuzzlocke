@@ -85,7 +85,7 @@ Endpoints utilisés :
 | Défaite | Le champion joué meurt. Le rang ne bouge pas. |
 | Victoire | Une division de plus : Fer 4 → Fer 3 → Fer 2 → Fer 1 → Bronze 4… Il faut donc 4 victoires par palier (Fer, Bronze, Argent, Or, Platine, Émeraude, Diamant, Maître, Grand Maître). Seule une victoire fait avancer ; une défaite ne fait pas descendre. |
 | Games de capture | Parties 1 à 5, puis une sur 5 : 10, 15, 20… |
-| Capture | Les champions que **vous** avez achevés (dernier coup, d'après la timeline) sont candidats. S'il y en a plusieurs, la roulette choisit ; s'il n'y en a qu'un, il rejoint l'équipe directement. Un champion déjà obtenu pendant le run, même mort ou relâché, n'est pas capturable. La capture a lieu même si la partie est perdue. |
+| Capture | Les champions que **vous** avez achevés (dernier coup, d'après la timeline) sont candidats. S'il y en a plusieurs, la roulette choisit ; s'il n'y en a qu'un, il rejoint l'équipe directement. Un champion déjà obtenu pendant le run, même mort ou relâché, n'est pas capturable. **Il faut gagner la game de capture** : en cas de défaite, aucune capture (les champions tués comptent quand même au Pokédex). |
 | Équipe pleine (6) | Après la roulette, vous relâchez un membre pour faire de la place ou vous laissez partir le nouveau. |
 | Obéissance | 5 au départ. −1 pour le champion joué, +1 pour chaque autre membre de l'équipe (max 5). |
 | Obéissance à 0 | Le champion désobéit : la partie est ignorée (ni victoire, ni mort). |

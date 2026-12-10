@@ -348,7 +348,10 @@ export function applyCountedGame(run, m, champ, killedChampionIds = [], rules = 
     }
   }
 
-  if (capture) {
+  if (capture && !m.me.win) {
+    // Game de capture perdue : aucune capture, même si des champions ont été tués (ils restent dans le Pokédex).
+    entry.capture.outcome = 'defeat';
+  } else if (capture) {
     const owned = new Set(run.champions.map((c) => c.championId));
     const candidates = killed.filter((id) => !owned.has(id));
     entry.capture.candidates = candidates;

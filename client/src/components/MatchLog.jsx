@@ -84,6 +84,7 @@ export default function MatchLog({ run }) {
                         </span>
                       ) : null;
                     })}
+                    {m.capture?.outcome === 'defeat' && <span className="fx">Game de capture perdue : pas de capture</span>}
                     {m.capture && m.capture.outcome === 'none' && (
                       <span className="fx">{m.capture.killed?.length ? 'Aucun nouveau champion capturable' : 'Aucun kill, pas de capture'}</span>
                     )}

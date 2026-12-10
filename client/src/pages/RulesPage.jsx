@@ -81,7 +81,7 @@ export default function RulesPage({ config, loggedIn }) {
               <b>Victoire = +1 division</b> : de Fer 4 jusqu’à {top}, {toTop} victoires plus loin.
             </li>
             <li>
-              Pendant les <b>games de capture</b>, un champion que vous tuez peut rejoindre l’équipe.
+              <b>Games de capture</b> : si vous les gagnez, un champion que vous avez tué peut rejoindre l’équipe.
             </li>
             <li>
               Un champion joué trop souvent <b>désobéit</b> ; un champion jamais joué <b>s’en va</b>.
@@ -183,8 +183,11 @@ export default function RulesPage({ config, loggedIn }) {
               {captureList.join(', ')}… La carte du run indique quand arrive la prochaine.
             </li>
             <li>
-              Pendant une game de capture, chaque champion que <b>vous avez achevé</b> (dernier coup, pas les assistances) devient capturable, que la partie
-              soit gagnée ou perdue.
+              Il faut <b>gagner</b> la game de capture. Chaque champion que <b>vous avez achevé</b> (dernier coup, pas les assistances) devient alors
+              capturable.
+            </li>
+            <li>
+              <b>Game de capture perdue = aucune capture</b>, même si vous avez tué des champions. Ces kills comptent quand même dans votre Pokédex.
             </li>
             <li>
               Un champion <b>déjà obtenu pendant le run</b> n’est pas capturable, même s’il est mort ou relâché depuis : chaque champion ne s’attrape qu’une
@@ -264,8 +267,7 @@ export default function RulesPage({ config, loggedIn }) {
           <h2>Fin du run</h2>
           <ul>
             <li>
-              Le run est <b>perdu</b> quand plus aucun champion n’est vivant dans l’équipe. Une capture obtenue lors de la partie fatale peut encore sauver le
-              run.
+              Le run est <b>perdu</b> quand plus aucun champion n’est vivant dans l’équipe.
             </li>
             <li>Comme {top} n’a pas de fin, le but est d’aller le plus loin possible.</li>
             <li>Vous pouvez aussi abandonner un run : il reste dans votre historique.</li>
@@ -428,6 +430,10 @@ export default function RulesPage({ config, loggedIn }) {
           <details>
             <summary>Ma partie a été remake.</summary>
             <p>Elle est ignorée, quel que soit le résultat.</p>
+          </details>
+          <details>
+            <summary>J’ai perdu une game de capture alors que j’avais tué des champions.</summary>
+            <p>Pas de capture : seule une victoire permet de capturer. Les champions tués sont tout de même ajoutés à votre Pokédex.</p>
           </details>
           <details>
             <summary>J’ai tué un champion déjà mort dans mon run, puis-je le recapturer ?</summary>

@@ -350,8 +350,9 @@ function RulesBox({ run }) {
           donc 4 victoires par palier. Une défaite tue le champion joué, sans faire descendre.
         </li>
         <li>
-          Les {rules.captureFirstGames} premières parties sont des games de capture, puis une partie sur {rules.captureEvery}. Un champion achevé
-          (dernier coup) en game de capture peut rejoindre l’équipe ; s’il y en a plusieurs, la roulette choisit. Les champions déjà obtenus pendant le run
+          Les {rules.captureFirstGames} premières parties sont des games de capture, puis une partie sur {rules.captureEvery}. Si vous gagnez une
+          game de capture, un champion que vous avez achevé (dernier coup) peut rejoindre l’équipe ; s’il y en a plusieurs, la roulette choisit. Une game de
+          capture perdue ne permet aucune capture. Les champions déjà obtenus pendant le run
           (même morts) ne sont pas capturables.
         </li>
         <li>

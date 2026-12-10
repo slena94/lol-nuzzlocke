@@ -110,23 +110,40 @@ test('équipe pleine : remplacer ou relâcher', () => {
   assert.ok(team(run).some((c) => c.championId === '9'));
 });
 
-test('capture même si le dernier champion meurt, puis le run continue', () => {
+test('game de capture perdue : aucune capture, même avec des kills', () => {
   const run = fresh();
-  play(run, match(1, false), ['9', '10']);
-  assert.equal(run.status, 'active');
-  spinCapture(run);
-  assert.equal(run.status, 'active');
-  assert.ok(['9', '10'].includes(team(run)[0].championId));
+  run.champions.push(newChampion('2', { type: 'capture', game: 0 }));
+  const e = play(run, match(1, false), ['9', '10']);
+  assert.equal(run.pendingCapture, null);
+  assert.equal(e.capture.outcome, 'defeat');
+  assert.deepEqual(e.capture.candidates, []);
+  assert.equal(team(run).length, 1); // le champion joué est mort, personne n'arrive
+  assert.ok(run.pokedex.killed['9'] && run.pokedex.killed['10']); // mais les kills comptent au Pokédex
+});
+
+test('défaite fatale en game de capture : le run est perdu (pas de sauvetage par capture)', () => {
+  const run = fresh();
+  play(run, match(1, false), ['9']);
+  assert.equal(run.status, 'lost');
+  assert.equal(run.pendingCapture, null);
+});
+
+test('défaite sauvée par une Herbe rappel en game de capture : toujours pas de capture', () => {
+  const run = fresh();
+  run.champions[0].herb = true;
+  const e = play(run, match(1, false), ['9']);
+  assert.equal(e.herbUsed, true);
+  assert.equal(e.capture.outcome, 'defeat');
+  assert.equal(team(run).length, 1);
 });
 
 test('un seul champion capturable : ajouté directement, sans roulette', () => {
   const run = fresh();
-  const e = play(run, match(1, false), ['9', '1']); // '1' = déjà possédé, donc un seul candidat
+  const e = play(run, match(1, true), ['9', '1']); // '1' = déjà possédé, donc un seul candidat
   assert.equal(run.pendingCapture, null);
   assert.equal(e.capture.direct, true);
   assert.equal(e.capture.outcome, 'added');
-  assert.equal(team(run)[0].championId, '9');
-  assert.equal(run.status, 'active'); // le starter est mort mais la capture sauve le run
+  assert.deepEqual(team(run).map((c) => c.championId), ['1', '9']);
 });
 
 test('un seul champion capturable mais équipe pleine : le choix reste demandé', () => {
