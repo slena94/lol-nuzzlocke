@@ -84,7 +84,7 @@ Endpoints utilisés :
 | Partie comptée | Une partie de la Faille (Draft, Solo/Duo, Flex, Aveugle, Partie rapide, Clash) jouée avec un champion vivant de l'équipe. |
 | Défaite | Le champion joué meurt. Le rang ne bouge pas. |
 | Victoire | Une division de plus : Fer 4 → Fer 3 → Fer 2 → Fer 1 → Bronze 4… Il faut donc 4 victoires par palier (Fer, Bronze, Argent, Or, Platine, Émeraude, Diamant, Maître, Grand Maître). Seule une victoire fait avancer ; une défaite ne fait pas descendre. |
-| Games de capture | Parties 1 à 5, puis une sur 5 : 10, 15, 20… |
+| Games de capture | Comptées en **étapes** (étape n = n-ième division à gagner : 1 = Fer 4, 2 = Fer 3…). Étapes 1 à 5, puis une sur 4 : 9, 13, 17… (Argent 4, Or 4, Platine 4…). Une défaite ne fait pas avancer d'étape : perdre une game de capture laisse sur une game de capture. |
 | Capture | Les champions que **vous** avez achevés (dernier coup, d'après la timeline) sont candidats. S'il y en a plusieurs, la roulette choisit ; s'il n'y en a qu'un, il rejoint l'équipe directement. Un champion déjà obtenu pendant le run, même mort ou relâché, n'est pas capturable. **Il faut gagner la game de capture** : en cas de défaite, aucune capture (les champions tués comptent quand même au Pokédex). |
 | Équipe pleine (6) | Après la roulette, vous relâchez un membre pour faire de la place ou vous laissez partir le nouveau. |
 | Obéissance | 5 au départ. −1 pour le champion joué, +1 pour chaque autre membre de l'équipe (max 5). |

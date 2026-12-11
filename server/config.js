@@ -19,6 +19,15 @@ export async function seedInviteCode(db, cfg) {
   if (!cfg.production) console.log(`[invitation] Code d’invitation local : ${cfg.inviteCode}`);
 }
 
+function canonicalHostFrom(env) {
+  if (env.APP_URL?.trim()) {
+    try {
+      return new URL(env.APP_URL.trim()).host;
+    } catch {}
+  }
+  return env.VERCEL ? env.VERCEL_PROJECT_PRODUCTION_URL?.trim() || null : null;
+}
+
 export function loadConfig() {
   const production = env.NODE_ENV === 'production';
   // Sur Vercel, seul /tmp est inscriptible (cache Data Dragon) ; les données sont dans Turso.
@@ -42,6 +51,9 @@ export function loadConfig() {
     adminEmails: (env.ADMIN_EMAILS ?? '').split(',').map((e) => e.trim().toLowerCase()).filter(Boolean),
     allowSimulation: env.ALLOW_SIMULATION === 'true',
     appUrl: env.APP_URL?.trim().replace(/\/$/, '') || null,
+    // Adresse officielle du site. Une version ouverte ailleurs (ancienne adresse de déploiement Vercel,
+    // adresse de branche…) redirige vers celle-ci, pour que tout le monde joue sur la dernière version.
+    canonicalHost: canonicalHostFrom(env),
     smtp: { host: env.SMTP_HOST?.trim(), port: env.SMTP_PORT, user: env.SMTP_USER?.trim(), pass: env.SMTP_PASS, from: env.MAIL_FROM?.trim() },
   };
 }

@@ -39,14 +39,15 @@ export function rankLabel(progress, tiers) {
   return r.division === null && r.extraWins > 0 ? `${r.label} · +${r.extraWins} V` : r.label;
 }
 
-export function isCaptureGame(n, rules) {
-  if (n <= rules.captureFirstGames) return true;
-  return (n - rules.captureFirstGames) % rules.captureEvery === 0;
+/** Étape n = la n-ième division à gagner (1 = Fer 4). Même règle que server/rules.js. */
+export function isCaptureStep(step, rules) {
+  if (step <= rules.captureFirstSteps) return true;
+  return (step - rules.captureFirstSteps) % rules.captureEvery === 0;
 }
 
-export function nextCaptureGame(from, rules) {
+export function nextCaptureStep(from, rules) {
   let n = Math.max(1, from);
-  while (!isCaptureGame(n, rules)) n++;
+  while (!isCaptureStep(n, rules)) n++;
   return n;
 }
 

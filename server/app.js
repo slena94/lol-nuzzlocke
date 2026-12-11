@@ -120,6 +120,7 @@ export function createApp(cfg) {
   app.get('/api/config', (req, res) => {
     res.json({
       riotEnabled: !!riot,
+      canonicalHost: cfg.canonicalHost ?? null,
       inviteRequired: true,
       mailEnabled: auth.mailEnabled,
       platforms: Object.fromEntries(Object.entries(PLATFORMS).map(([k, v]) => [k, v.label])),

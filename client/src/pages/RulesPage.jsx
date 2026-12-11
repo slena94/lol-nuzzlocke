@@ -12,7 +12,7 @@ export default function RulesPage({ config, loggedIn }) {
   const tiers = r.tiers;
   const toTop = stepsToTop(tiers);
   const top = tiers.at(-1).name;
-  const captureList = [...Array.from({ length: r.captureFirstGames }, (_, i) => i + 1), ...[1, 2, 3].map((k) => r.captureFirstGames + k * r.captureEvery)];
+  const captureList = [...Array.from({ length: r.captureFirstSteps }, (_, i) => i + 1), ...[1, 2, 3].map((k) => r.captureFirstSteps + k * r.captureEvery)];
   const herbLevels = [1, 2, 3].map((k) => k * r.herbEvery);
 
   const sections = [
@@ -156,17 +156,21 @@ export default function RulesPage({ config, loggedIn }) {
               </tbody>
             </table>
           </div>
-          <p className="muted small">Les parties comptées sont numérotées (partie n°1, n°2…). Ce numéro sert aux games de capture.</p>
+          <p className="muted small">
+            Les parties comptées sont numérotées (partie n°1, n°2…) dans le journal. Les games de capture, elles, dépendent de l’étape (la division à
+            gagner), pas du nombre de parties.
+          </p>
         </section>
 
         <section id="rang">
           <h2>Victoires, défaites et rang</h2>
           <ul>
             <li>
-              <b>Victoire</b> : vous montez d’une division. Fer 4 → Fer 3 → Fer 2 → Fer 1 → Bronze 4… Il faut donc <b>4 victoires par palier</b>.
+              <b>Victoire</b> : vous montez d’une division. Fer 4 → Fer 3 → Fer 2 → Fer 1 → Bronze 4… Il faut donc <b>4 victoires par palier</b>. Chaque
+              division à gagner est une <b>étape</b> : étape 1 = Fer 4, étape 2 = Fer 3, étape 5 = Bronze 4…
             </li>
             <li>
-              <b>Défaite</b> : le Pokémon joué <b>meurt</b> et va au cimetière. Votre rang ne descend pas.
+              <b>Défaite</b> : le Pokémon joué <b>meurt</b> et va au cimetière. Votre rang ne descend pas et vous <b>restez sur la même étape</b>.
             </li>
             <li>
               Paliers : {tiers.map((t) => t.name).join(' → ')}. {top} est atteint après <b>{toTop} victoires</b> et <b>n’a pas de fin</b> : on y cumule les
@@ -179,8 +183,16 @@ export default function RulesPage({ config, loggedIn }) {
           <h2>Captures</h2>
           <ul>
             <li>
-              Les <b>{r.captureFirstGames} premières parties comptées</b> sont des games de capture, puis <b>une sur {r.captureEvery}</b> : parties n°
-              {captureList.join(', ')}… La carte du run indique quand arrive la prochaine.
+              Les games de capture se comptent en <b>étapes</b> (voir ci-dessus) : les <b>{r.captureFirstSteps} premières étapes</b>, puis{' '}
+              <b>une étape sur {r.captureEvery}</b>, soit les étapes {captureList.join(', ')}… ({captureList
+                .slice(r.captureFirstSteps)
+                .map((st) => rankLabel(st - 1, tiers))
+                .join(', ')}
+              …). La carte du run indique quand arrive la prochaine.
+            </li>
+            <li>
+              Comme une défaite ne fait pas avancer d’étape, <b>perdre une game de capture vous laisse sur une game de capture</b> : vous retentez jusqu’à
+              la gagner.
             </li>
             <li>
               Il faut <b>gagner</b> la game de capture. Chaque Pokémon que <b>vous avez achevé</b> (dernier coup, pas les assistances) devient alors

@@ -1,4 +1,4 @@
-import { champInfo, isCaptureGame, nextCaptureGame, rankLabel, rankOf, useGame } from '../game.js';
+import { champInfo, isCaptureStep, nextCaptureStep, rankLabel, rankOf, useGame } from '../game.js';
 
 const W = 1000;
 const H = 300;
@@ -119,38 +119,57 @@ export default function RunMap({ run, leader }) {
 
 function GameTrack({ run }) {
   const { rules } = useGame();
-  const played = run.gamesPlayed;
-  const from = Math.max(1, played - 4);
-  const to = played + 9;
-  const byGame = Object.fromEntries(run.matches.filter((m) => m.counted).map((m) => [m.gameNumber, m]));
-  const next = played + 1;
-  const nextCap = nextCaptureGame(next, rules);
+  const tiers = rules.tiers;
+  const active = run.status === 'active';
+  const step = run.stage + 1; // étape en cours = prochaine division à gagner
+  const nextCap = nextCaptureStep(step, rules);
+  // Défaites consécutives sur l'étape en cours (depuis la dernière victoire)
+  let tries = 0;
+  for (const m of [...run.matches].reverse()) {
+    if (!m.counted) continue;
+    if (m.win) break;
+    tries++;
+  }
+  const from = Math.max(1, step - 4);
+  const to = active ? step + 9 : run.stage;
+  const steps = Array.from({ length: Math.max(0, to - from + 1) }, (_, k) => from + k);
+  const toCap = nextCap - step;
 
   return (
     <div className="track">
       <div className="track-info">
-        {run.status === 'active' ? (
+        {active ? (
           <>
-            <strong>Prochaine partie : n°{next}</strong>
-            {isCaptureGame(next, rules) ? (
+            <strong>
+              Étape {step} · {rankLabel(run.stage, tiers)}
+            </strong>
+            {isCaptureStep(step, rules) ? (
               <span className="cap-tag">Game de capture</span>
             ) : (
-              <span className="muted">Prochaine capture dans {nextCap - next} partie{nextCap - next > 1 ? 's' : ''} (n°{nextCap})</span>
+              <span className="muted">
+                Prochaine capture à l’étape {nextCap} ({rankLabel(nextCap - 1, tiers)}), dans {toCap} victoire{toCap > 1 ? 's' : ''}
+              </span>
+            )}
+            {tries > 0 && (
+              <span className="muted small">
+                {tries} défaite{tries > 1 ? 's' : ''} sur cette étape
+              </span>
             )}
           </>
         ) : (
-          <strong>{played} parties jouées</strong>
+          <strong>
+            {run.stage} étape{run.stage > 1 ? 's' : ''} franchie{run.stage > 1 ? 's' : ''} · {run.gamesPlayed} parties
+          </strong>
         )}
       </div>
       <ol className="track-games">
-        {Array.from({ length: to - from + 1 }, (_, k) => from + k).map((g) => {
-          const m = byGame[g];
-          const cls = m ? (m.win ? 'win' : 'loss') : g === next && run.status === 'active' ? 'next' : 'future';
-          if (!m && run.status !== 'active') return null;
+        {steps.map((st) => {
+          const cls = st <= run.stage ? 'win' : st === step && active ? 'next' : 'future';
+          const cap = isCaptureStep(st, rules);
           return (
-            <li key={g} className={`tg ${cls} ${isCaptureGame(g, rules) ? 'cap' : ''}`} title={isCaptureGame(g, rules) ? 'Game de capture' : ''}>
-              <span>{g}</span>
-              {isCaptureGame(g, rules) && <i>◎</i>}
+            <li key={st} className={`tg ${cls} ${cap ? 'cap' : ''}`} title={`Étape ${st} · ${rankLabel(st - 1, tiers)}${cap ? ' · game de capture' : ''}`}>
+              <span>{st}</span>
+              {cap && <i>◎</i>}
             </li>
           );
         })}

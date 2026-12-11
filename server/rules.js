@@ -29,8 +29,10 @@ const LEGACY_QUEUES = [400, 420, 430, 440, 490, 700]; // runs créés avant le c
 
 export const RULES = {
   startersDrawn: 3,
-  captureFirstGames: 5, // les 5 premières parties sont des games de capture
-  captureEvery: 5, // ensuite, une partie sur 5 (10e, 15e, 20e…)
+  // Games de capture : comptées en étapes (étape n = la n-ième division à gagner : 1 = Fer 4, 2 = Fer 3…).
+  // Une défaite ne fait pas avancer d'étape : perdre une game de capture laisse sur une game de capture.
+  captureFirstSteps: 5, // les 5 premières étapes sont des games de capture
+  captureEvery: 4, // ensuite, une étape sur 4 (9, 13, 17… = première division de chaque palier)
   maxTeam: 6,
   maxObedience: 5,
   startLevel: 1,
@@ -62,17 +64,21 @@ export function rankOf(progress, tiers = RULES.tiers) {
   return { tier: tiers.length - 1, name: last.name, division: 1, label: `${last.name} 1`, completed: true };
 }
 
-export function isCaptureGame(gameNumber, rules = RULES) {
-  if (gameNumber <= rules.captureFirstGames) return true;
-  return (gameNumber - rules.captureFirstGames) % rules.captureEvery === 0;
+/** L'étape n (1 = première division à gagner) est-elle une game de capture ? */
+export function isCaptureStep(step, rules = RULES) {
+  if (step <= rules.captureFirstSteps) return true;
+  return (step - rules.captureFirstSteps) % rules.captureEvery === 0;
 }
 
-/** Numéro de la prochaine game de capture à partir de la game n (incluse). */
-export function nextCaptureGame(fromGame, rules = RULES) {
-  let n = Math.max(1, fromGame);
-  while (!isCaptureGame(n, rules)) n++;
+/** Prochaine étape de capture à partir de l'étape n (incluse). */
+export function nextCaptureStep(fromStep, rules = RULES) {
+  let n = Math.max(1, fromStep);
+  while (!isCaptureStep(n, rules)) n++;
   return n;
 }
+
+/** Étape en cours d'un run : la prochaine division à gagner. */
+export const currentStep = (run) => run.stage + 1;
 
 export const team = (run) => run.champions.filter((c) => c.status === 'team');
 export const queuesFor = (run) => QUEUE_MODES[run.queueMode]?.queues ?? LEGACY_QUEUES;
@@ -261,8 +267,9 @@ function release(run, champ, reason, game) {
  */
 export function applyCountedGame(run, m, champ, killedChampionIds = [], rules = RULES) {
   const gameNumber = ++run.gamesPlayed;
-  const capture = isCaptureGame(gameNumber, rules);
   const stageBefore = run.stage;
+  const step = stageBefore + 1; // l'étape jouée : elle ne change pas tant que la partie n'est pas gagnée
+  const capture = isCaptureStep(step, rules);
   const killed = [...new Set(killedChampionIds.map(String))];
   const grade = gameScore(m);
   addStats(champ, m.me, m.gameDuration, grade.score);
@@ -286,6 +293,7 @@ export function applyCountedGame(run, m, champ, killedChampionIds = [], rules = 
     counted: true,
     kind: 'counted',
     gameNumber,
+    step,
     champUid: champ.uid,
     stage: stageBefore,
     score: grade.score,

@@ -14,6 +14,7 @@ export default function App() {
   const [base, setBase] = useState(null); // config + liste des champions (publiques)
   const [user, setUser] = useState(undefined); // undefined = en cours de vérification, null = déconnecté
   const [error, setError] = useState(null);
+  const [redirecting, setRedirecting] = useState(null);
   const nav = useNavigate();
   const { pathname } = useLocation();
   const isReset = pathname === '/reinitialiser';
@@ -21,7 +22,16 @@ export default function App() {
 
   useEffect(() => {
     Promise.all([api.config(), api.champions()])
-      .then(([config, dd]) => setBase({ config, dd, rules: config.rules }))
+      .then(([config, dd]) => {
+        // Ouvert depuis une autre adresse que l'officielle (ancien lien de déploiement…) : on y renvoie.
+        const canonical = config.canonicalHost;
+        if (canonical && location.host !== canonical) {
+          setRedirecting(canonical);
+          location.replace(`https://${canonical}${location.pathname}${location.search}${location.hash}`);
+          return;
+        }
+        setBase({ config, dd, rules: config.rules });
+      })
       .catch((e) => setError(e.message));
     api.me().then(setUser).catch(() => setUser(null));
   }, []);
@@ -77,7 +87,8 @@ export default function App() {
       </header>
       <main>
         {error && <div className="alert">Impossible de joindre le serveur : {error}</div>}
-        {(!base || user === undefined) && !error && <div className="loading">Chargement de la Faille…</div>}
+        {redirecting && <div className="loading">Redirection vers la dernière version du site ({redirecting})…</div>}
+        {(!base || user === undefined) && !error && !redirecting && <div className="loading">Chargement de la Faille…</div>}
         {base && user !== undefined && isRules && <RulesPage config={base.config} loggedIn={!!user} />}
         {base && user !== undefined && isReset && <ResetPage onAuth={(u) => (setUser(u), nav('/'))} />}
         {base && user === null && !isReset && !isRules && <AuthPage config={base.config} onAuth={setUser} />}

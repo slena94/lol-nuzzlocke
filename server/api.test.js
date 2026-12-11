@@ -392,3 +392,10 @@ test('classement des champions par niveau (mes runs et global)', async (t) => {
   const mineB = (await b('GET', '/api/leaderboard?scope=me')).data.boards.levels;
   assert.deepEqual(mineB.map((e) => [e.player, e.level, e.simulation]), [['Simu', 13, true], ['Ondine', 5, false]]);
 });
+
+test('adresse officielle du site transmise au navigateur (redirection des anciens liens)', async (t) => {
+  const s = await startServer(t, { canonicalHost: 'lol-nuzzlocke.vercel.app' });
+  assert.equal((await client(s.base)('GET', '/api/config')).data.canonicalHost, 'lol-nuzzlocke.vercel.app');
+  const local = await startServer(t);
+  assert.equal((await client(local.base)('GET', '/api/config')).data.canonicalHost, null); // en local : pas de redirection
+});

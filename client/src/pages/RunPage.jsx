@@ -350,7 +350,8 @@ function RulesBox({ run }) {
           donc 4 victoires par palier. Une défaite tue le Pokémon joué, sans faire descendre.
         </li>
         <li>
-          Les {rules.captureFirstGames} premières parties sont des games de capture, puis une partie sur {rules.captureEvery}. Si vous gagnez une
+          Les {rules.captureFirstSteps} premières étapes sont des games de capture, puis une étape sur {rules.captureEvery} (début de chaque palier). Une
+          défaite ne fait pas avancer d’étape : perdre une game de capture laisse sur une game de capture. Si vous gagnez une
           game de capture, un Pokémon que vous avez achevé (dernier coup) peut rejoindre l’équipe ; s’il y en a plusieurs, la roulette choisit. Une game de
           capture perdue ne permet aucune capture. Les Pokémon déjà obtenus pendant le run
           (même morts) ne sont pas capturables.

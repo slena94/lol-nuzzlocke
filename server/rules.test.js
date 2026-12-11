@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  RULES, isCaptureGame, createRun, chooseStarter, classifyMatch, applyCountedGame, applyUncountedMatch,
+  RULES, isCaptureStep, nextCaptureStep, createRun, chooseStarter, classifyMatch, applyCountedGame, applyUncountedMatch,
   spinCapture, resolveCapture, team, renameChampion, newChampion, rankOf, totalSteps, ensureRun, withDerived, globalPokedex,
 } from './rules.js';
 import { killedFromTimeline, normalizeMatch } from './riot.js';
@@ -20,9 +20,39 @@ const play = (run, m, killed = []) => {
 };
 const fresh = () => chooseStarter(createRun({ mode: 'mock', player: {}, starterChoices: ['1', '2', '3'] }), '1');
 
-test('games de capture : 1 à 5 puis une sur 5', () => {
-  const caps = Array.from({ length: 25 }, (_, i) => i + 1).filter((g) => isCaptureGame(g));
-  assert.deepEqual(caps, [1, 2, 3, 4, 5, 10, 15, 20, 25]);
+test('étapes de capture : 1 à 5, puis une sur 4 (début de chaque palier)', () => {
+  const caps = Array.from({ length: 25 }, (_, i) => i + 1).filter((st) => isCaptureStep(st));
+  assert.deepEqual(caps, [1, 2, 3, 4, 5, 9, 13, 17, 21, 25]);
+  // étape 9 = Argent 4, 13 = Or 4 : première division d'un palier
+  assert.equal(rankOf(8).label, 'Argent 4');
+  assert.equal(rankOf(12).label, 'Or 4');
+  assert.equal(nextCaptureStep(6), 9);
+});
+
+test('défaite en game de capture : la partie suivante est encore une game de capture', () => {
+  const run = fresh();
+  run.champions.push(newChampion('2', { type: 'capture', game: 0 }), newChampion('3', { type: 'capture', game: 0 }));
+  const e1 = play(run, match(1, false), ['9']); // étape 1, perdue
+  assert.equal(e1.step, 1);
+  assert.equal(e1.capture.outcome, 'defeat');
+  const e2 = play(run, match(2, true), ['9']); // toujours l'étape 1 : capture possible
+  assert.equal(e2.step, 1);
+  assert.ok(e2.capture);
+  assert.equal(e2.capture.outcome, 'added');
+  assert.equal(run.stage, 1);
+});
+
+test('hors étape de capture, les défaites ne font pas apparaître de capture', () => {
+  const run = fresh();
+  run.stage = 5; // étape 6 : pas de capture
+  for (const id of ['2', '3', '4']) run.champions.push(newChampion(id, { type: 'capture', game: 0 }));
+  const lose = play(run, match(2, false), ['50']);
+  assert.equal(lose.step, 6);
+  assert.equal(lose.capture, null);
+  run.stage = 8; // étape 9 = Argent 4 : capture
+  const win = play(run, match(3, true), ['51']);
+  assert.equal(win.step, 9);
+  assert.ok(win.capture);
 });
 
 test('starter : uniquement parmi les 3 tirés', () => {
@@ -368,4 +398,20 @@ test('erreurs de démarrage : message clair, sans secret', async () => {
   assert.match(d(new Error('boum')), /journaux/);
   const secret = 'eyJhbGciOi-super-secret';
   assert.ok(!d(new Error(`Server returned HTTP status 401 for token ${secret}`)).includes(secret));
+});
+
+test('adresse officielle : APP_URL, sinon domaine de production Vercel, rien en local', async () => {
+  const { loadConfig } = await import('./config.js');
+  const keep = { ...process.env };
+  try {
+    for (const k of ['APP_URL', 'VERCEL', 'VERCEL_PROJECT_PRODUCTION_URL']) delete process.env[k];
+    assert.equal(loadConfig().canonicalHost, null);
+    Object.assign(process.env, { VERCEL: '1', VERCEL_PROJECT_PRODUCTION_URL: 'lol-nuzzlocke.vercel.app' });
+    assert.equal(loadConfig().canonicalHost, 'lol-nuzzlocke.vercel.app');
+    process.env.APP_URL = 'https://nuzlocke.exemple.fr/';
+    assert.equal(loadConfig().canonicalHost, 'nuzlocke.exemple.fr');
+  } finally {
+    for (const k of ['APP_URL', 'VERCEL', 'VERCEL_PROJECT_PRODUCTION_URL']) delete process.env[k];
+    Object.assign(process.env, keep);
+  }
 });
